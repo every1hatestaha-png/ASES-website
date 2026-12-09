@@ -1,0 +1,6 @@
+--- a/worker.js
++++ b/worker.js
+@@ -69,2 +69,3 @@
+  const response=await fetch(request);
++ if(response.headers.get('X-ASES-Content-Source')==='pages')return response;
+  if(request.method!=='GET'||!response.ok||!response.headers.get('content-type')?.includes('text/html')||!['/','/services/','/products/','/facilities/','/about/','/contact/','/services','/products','/facilities','/about','/contact'].includes(url.pathname))return response;

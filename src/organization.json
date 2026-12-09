@@ -31,5 +31,9 @@
         "addressCountry": "PK"
       }
     }
-  ]
+  ],
+  "logo": {
+    "@type": "ImageObject",
+    "url": "https://arshadsonseng.com/assets/ases-logo.svg"
+  }
 }

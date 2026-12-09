@@ -52,7 +52,9 @@ def template(relative, **data):
 
 
 def breadcrumbs(route, label, parent):
-    links = [("/", "Home"), parent]
+    links = [("/", "Home")]
+    if parent is not None:
+        links.append(parent)
     items = "".join(f'<li><a href="{url}">{name}</a></li>' for url, name in links)
     markup = (
         '<nav class="breadcrumbs wrap" aria-label="Breadcrumb"><ol>'
@@ -92,8 +94,17 @@ def head(route, metadata, organization, structured=()):
 <meta property="og:description" content="{description}">
 <meta property="og:url" content="{escape(url)}">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="Arshad Sons Engineering Solutions">
 <meta property="og:image" content="{SITE}/assets/ases-logo.webp">
-<meta name="twitter:card" content="summary">
+<meta property="og:image:type" content="image/webp">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Arshad Sons Engineering Solutions logo">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{title}">
+<meta name="twitter:description" content="{description}">
+<meta name="twitter:image" content="{SITE}/assets/ases-logo.webp">
+<meta name="twitter:image:alt" content="Arshad Sons Engineering Solutions logo">
 <script type="application/ld+json">{structured_data}</script>'''
     return template("templates/head.html", title=title, description=description, search=search)
 
@@ -116,9 +127,11 @@ def write_page(route, metadata, organization, content, structured=()):
 
 def write_sitemap(routes):
     root = ElementTree.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
-    for route in routes:
+    for route, lastmod in routes:
         url = ElementTree.SubElement(root, "url")
         ElementTree.SubElement(url, "loc").text = SITE + route
+        if lastmod:
+            ElementTree.SubElement(url, "lastmod").text = lastmod
     ElementTree.ElementTree(root).write(OUT / "sitemap.xml", xml_declaration=True, encoding="utf-8")
     (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n",
                                    encoding="utf-8")
@@ -181,19 +194,26 @@ def build():
             telephone=TELEPHONE,
             phone_label=PHONE_LABEL,
         )
-        write_page(route, metadata[slug], organization, content)
+        structured = ()
+        if route not in {"/", "/404"}:
+            crumb, schema = breadcrumbs(route, NAV[route][1], None)
+            content = crumb + content
+            structured = (schema,)
+        write_page(route, metadata[slug], organization, content, structured)
 
     for slug, service in services.items():
         route = f"/services/{slug}/"
         label = service["name"]
         crumb, crumb_schema = breadcrumbs(route, label, ("/services/", "Services"))
-        body = template("templates/service.html", heading=escape(label),
+        body = template("templates/service.html", heading=escape(service["heading"]),
                         summary=escape(service["summary"]), requirements=escape(service["requirements"]),
-                        image=service["image"], rfq=escape(service["rfq"]))
-        schema = {"@type": "Service", "name": label, "url": SITE + route,
+                        image=service["image"], rfq=escape(service["rfq"]),
+                        tip=escape(service["tip"]))
+        schema = {"@type": "Service", "@id": SITE + route + "#service",
+                  "name": label, "url": SITE + route,
                   "description": service["summary"], "provider": {"@id": organization["@id"]},
                   "areaServed": {"@type": "City", "name": "Lahore"}}
-        write_page(route, {"title": f"{label} in Lahore | ASES", "description": service["requirements"]},
+        write_page(route, service,
                    organization, crumb + body, (schema, crumb_schema))
 
     for item in products:
@@ -202,8 +222,11 @@ def build():
         write_page(route, {"title": item["name"] + " | ASES", "description": item["applications"]},
                    organization, crumb + render_product(item), (schema,))
 
-    write_sitemap([*NAV, *(f"/services/{slug}/" for slug in services),
-                   *(f'/products/{item["slug"]}/' for item in products)])
+    write_sitemap([
+        *((route, metadata[slug].get("lastmod")) for route, (slug, _) in NAV.items()),
+        *((f"/services/{slug}/", data.get("lastmod")) for slug, data in services.items()),
+        *((f'/products/{item["slug"]}/', item.get("lastmod")) for item in products),
+    ])
 
 
 if __name__ == "__main__":

@@ -15,3 +15,7 @@ The fixed origin is outside the Worker route. Redirects are never followed. The 
 - Prior Worker version `a467d3ab-0fd0-4018-a883-271693b572f2`, production deployment `a528c698-ec63-4945-b884-02d01619aee7`.
 - Prior stable Pages deployment `1f18b060-2ca3-4a57-8a38-6f9223fb7ff6`.
 - Verified website source revision `788b64a4cce385383d50f76516f48ab3ca4d3800`. This correction only adds Worker maintenance documentation and tests to the repository.
+
+## Generated metadata ownership
+
+`ases-generated-metadata.patch` applies after the sitemap fix. Pages marks its generated content with `X-ASES-Content-Source: pages`. The Worker passes those origin responses through, so generated HTML owns titles, canonicals and structured data. Legacy builds keep their existing rewrite behavior. The sitemap branch and existing routing stay intact. Cloudflare Pages applies `noindex` to the public Pages hostname only. The canonical sitemap proxy does not forward that upstream header.
