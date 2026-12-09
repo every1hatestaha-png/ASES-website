@@ -1,0 +1,61 @@
+name: Hosted preview sitemap verification
+on:
+  push:
+    branches: [commercial-upgrade-preview]
+    paths: ['.github/workflows/commercial-preview-http-qa.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify with Chrome
+        run: |
+          npm install --no-save playwright
+          cat > check.cjs <<'JS'
+          const {chromium}=require('playwright');
+          (async()=>{
+            const browser=await chromium.launch({executablePath:process.env.CHROME_BIN||'/usr/bin/google-chrome',args:['--no-sandbox']});
+            const page=await browser.newPage();
+            const hosts=['https://ca756ab2.ases-website.pages.dev','https://commercial-upgrade-preview.ases-website.pages.dev','https://arshadsonseng.com'];
+            const paths=['/','/services/','/products/','/facilities/','/about/','/contact/','/services/cnc-machining/','/services/fabrication/','/services/mechanical-works/','/services/engineering-solutions/'];
+            const assert=require('node:assert/strict');
+            for(const base of hosts){
+              const r=await page.goto(base+'/sitemap.xml');
+              const xml=await r.text();
+              console.log('SITEMAP',base,r.status(),r.headers()['content-type'],xml.slice(0,180));
+              assert.equal(r.status(),200);
+              assert.equal((xml.match(/<loc>/g)||[]).length,10);
+              for(const path of paths)assert(xml.includes('<loc>https://arshadsonseng.com'+path+'</loc>'));
+            }
+            const base=hosts[0];
+            for(const path of paths){
+              const r=await page.goto(base+path);
+              assert.equal(r.status(),200);
+              assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),hosts[2]+path);
+              assert(r.headers()['content-security-policy'].includes("form-action 'none'"));
+              assert((r.headers()['x-robots-tag']||'').includes('noindex'));
+              console.log('ROUTE',path,r.status(),'canonical and noindex verified');
+            }
+            await page.goto(base+'/');
+            assert.equal(await page.locator('.client-list li').count(),7);
+            assert.equal(await page.locator('.client-logo').count(),0);
+            assert.equal(await page.locator('a[href$=".pdf"],a[href*="linkedin.com"]').count(),0);
+            console.log('Seven text portfolio entries; no PDF or LinkedIn links');
+            await page.goto(base+'/products/');
+            console.log('Products text:',(await page.locator('main').innerText()).slice(0,600));
+            await page.goto(base+'/contact/');
+            assert(await page.locator('a[href="mailto:info@arshadsonseng.com"]').count()>0);
+            assert(await page.locator('a[href="mailto:contact@arshadsonseng.com"]').count()>0);
+            assert.equal(await page.locator('#rfq').getAttribute('action'),null);
+            console.log('Mailto addresses and no RFQ action verified');
+            const err=await page.goto(base+'/nonexistent-preview-qa-route/');
+            assert.equal(err.status(),404);
+            console.log('404 route verified');
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+          node check.cjs

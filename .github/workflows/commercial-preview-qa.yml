@@ -1,0 +1,62 @@
+name: ASES commercial preview QA
+on:
+  push:
+    branches: [commercial-upgrade-preview]
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify tracked blobs and source revision
+        run: |
+          git fsck --full
+          git diff --exit-code bd6d0cb0a29ba8758b14c2f289174abf57d9618c -- src public tests
+          python - <<'PY'
+          import hashlib, subprocess, pathlib
+          entries=subprocess.check_output(['git','ls-tree','-rz','HEAD']).split(b'\0')
+          count=0
+          for entry in filter(None,entries):
+              meta,path=entry.split(b'\t',1)
+              mode,kind,sha=meta.split()
+              if kind!=b'blob': continue
+              data=pathlib.Path(path.decode()).read_bytes()
+              assert hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()==sha.decode(),path
+              count+=1
+          print(f'Verified {count} tracked Git blobs, including binary assets')
+          PY
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install -r requirements-test.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: Build
+        run: python src/build.py
+      - name: Static tests
+        run: python tests/static.py
+      - name: Approval tests
+        run: python tests/commercial.py
+      - name: JavaScript syntax
+        run: node --check public/assets/site.js
+      - name: Browser tests
+        run: |
+          export CHROMIUM_PATH="$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
+          python tests/browser.py
+      - name: Store test evidence and tested build
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ases-tested-preview
+          path: |
+            dist/
+            mobile-preview.png
+            desktop-preview.png
+          if-no-files-found: error
