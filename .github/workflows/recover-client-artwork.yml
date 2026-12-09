@@ -1,0 +1,43 @@
+name: Recover approved official client artwork
+on:
+  push:
+    branches: [client-portfolio-review]
+    paths: ['.github/workflows/recover-client-artwork.yml']
+permissions:
+  contents: read
+jobs:
+  recover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Retrieve and validate originals
+        run: |
+          pip install pillow
+          curl --fail --location --retry 2 --max-time 25 'https://www.albadarengg.com/assets/images/logo.png' -o al-badar-original.png
+          curl --fail --location --retry 2 --max-time 25 'https://unitedmotorcycle.com.pk/media/2025/05/united-logo.png' -o united-auto.png
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          import base64,hashlib,json
+          a=Image.open('al-badar-original.png').convert('RGBA')
+          assert a.size==(1874,1180),a.size
+          assert a.getchannel('A').getextrema()[0]==0
+          a.thumbnail((640,640),Image.Resampling.LANCZOS)
+          a.save('al-badar.webp',lossless=True)
+          for name in ['al-badar.webp','united-auto.png']:
+              im=Image.open(name).convert('RGBA')
+              assert im.getchannel('A').getextrema()[0]==0
+              b=Path(name).read_bytes()
+              print('LOGO '+json.dumps({'path':name,'size':len(b),'dimensions':im.size,'sha256':hashlib.sha256(b).hexdigest()}))
+              enc=base64.b64encode(b).decode()
+              for i in range(0,len(enc),3000):print('LOGODATA '+json.dumps([name,i//3000,enc[i:i+3000]]))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: approved-official-logos
+          path: |
+            al-badar.webp
+            united-auto.png
