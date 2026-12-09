@@ -1,5 +1,6 @@
 """Build the static Cloudflare Pages site from templates and verified public data."""
 from html import escape
+from commercial import capability, sections, downloads, profiles, client_markup, specs, faqs
 from pathlib import Path
 from string import Template
 import json
@@ -46,7 +47,7 @@ def navigation(route):
 
 def render_client_list():
     clients = json.loads(read("clients.json"))
-    return "\n".join(f"<li>{escape(client['name'])}</li>" for client in clients)
+    return "\n".join(client_markup(client, OUT) for client in clients)
 
 
 def template(relative, **data):
@@ -121,6 +122,8 @@ def write_page(route, metadata, organization, content, structured=()):
         telephone=TELEPHONE,
         phone_label=PHONE_LABEL,
         business_email=BUSINESS_EMAIL,
+        inquiry_email=INQUIRY_EMAIL,
+        profile_links="".join(f'<a href="{escape(url, quote=True)}">{escape(label)}</a>' for label, url in profiles(json.loads(read("commercial.json")))),
     )
     name = "404.html" if route == "/404" else route.lstrip("/") + "index.html"
     destination = OUT / name
@@ -145,7 +148,7 @@ def product_links(products):
         return ""
     links = "".join(
         f'<li><a href="/products/{item["slug"]}/">{escape(item["name"])}</a> '
-        f'<span>{escape(item["category"])}</span></li>'
+        f'<span>{escape(item["category"])}</span><p>{escape(item["applications"])}</p></li>'
         for item in products
     )
     return '<section class="section"><div class="wrap"><h2>Component catalogue</h2><ul>' + links + '</ul></div></section>'
@@ -157,7 +160,7 @@ def render_product(item):
         ("Public drawing reference", "public_drawing_reference"),
     ] if item.get(key)]
     rows += list(item.get("specifications", {}).items())
-    specifications = "".join(f"<dt>{escape(label)}</dt><dd>{escape(value)}</dd>" for label, value in rows)
+    specifications = specs(dict(rows))
     image = ""
     if item.get("image"):
         photo = item["image"]
@@ -170,7 +173,7 @@ def render_product(item):
     return template("templates/product.html", category=escape(item["category"]),
                     name=escape(item["name"]), applications=escape(item["applications"]),
                     specifications=specifications, image=image,
-                    rfq="/contact/?" + urlencode({"product": item["name"]}))
+                    rfq=escape("/contact/?" + urlencode({"product": item["name"]}), quote=True))
 
 
 def build():
@@ -179,6 +182,10 @@ def build():
     shutil.copytree(ROOT / "public", OUT)
     metadata = json.loads(read("metadata.json"))
     organization = json.loads(read("organization.json"))
+    commercial = json.loads(read("commercial.json"))
+    official = profiles(commercial)
+    if official:
+        organization["sameAs"] = [url for _, url in official]
     organization["telephone"] = TELEPHONE
     organization["email"] = BUSINESS_EMAIL
     organization["contactPoint"] = {
@@ -204,6 +211,8 @@ def build():
             phone_label=PHONE_LABEL,
             business_email=BUSINESS_EMAIL,
             inquiry_email=INQUIRY_EMAIL,
+            commercial_sections=sections(commercial),
+            company_downloads=downloads(commercial, OUT),
         )
         structured = ()
         if route not in {"/", "/404"}:
@@ -219,7 +228,8 @@ def build():
         body = template("templates/service.html", heading=escape(service["heading"]),
                         summary=escape(service["summary"]), requirements=escape(service["requirements"]),
                         image=service["image"], rfq=escape(service["rfq"]),
-                        tip=escape(service["tip"]))
+                        tip=escape(service["tip"]), inquiry_email=INQUIRY_EMAIL)
+        body += capability(commercial, slug) + faqs(slug)
         schema = {"@type": "Service", "@id": SITE + route + "#service",
                   "name": label, "url": SITE + route,
                   "description": service["summary"], "provider": {"@id": organization["@id"]},

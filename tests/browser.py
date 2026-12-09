@@ -27,7 +27,9 @@ try:
   assert not page.locator('#rfq').evaluate('(e)=>e.checkValidity()')
   for k,v in {'name':'Test Contact','company':'Test Company','email':'example@example.com','phone':'12345','requirements':'Sample inquiry'}.items():page.locator('#'+k).fill(v)
   page.locator('#rfq button').click(); assert page.locator('#rfq-result').inner_text().startswith('Your inquiry is prepared, not sent.')
-  assert 'Sample+inquiry' in page.locator('#rfq-result a').get_attribute('href')
+  assert 'Sample+inquiry' in page.locator('#rfq-result a').first.get_attribute('href')
+  email_link=page.get_by_role('link',name='Open email draft'); assert email_link.get_attribute('href').startswith('mailto:contact@arshadsonseng.com?') and 'Sample%20inquiry' in email_link.get_attribute('href')
+  assert page.locator('.rfq-preview').inner_text().endswith('Sample inquiry')
   page.locator('#requirements').fill('Changed');assert page.locator('#rfq-result').inner_text()==''
   fallback = browser.new_page(java_script_enabled=False, viewport={'width': 390, 'height': 844})
   fallback.goto(base + '/')

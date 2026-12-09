@@ -74,10 +74,29 @@ if (form) {
     link.className = "button outline";
     link.href = destination;
     link.textContent = "Open WhatsApp";
+    const email = document.createElement("a");
+    email.className = "button outline";
+    email.href = "mailto:" + form.dataset.email + "?subject=" + encodeURIComponent("ASES quotation inquiry") + "&body=" + encodeURIComponent(message.replace(/\n/g, "\r\n"));
+    email.textContent = "Open email draft";
+    const copy = document.createElement("button");
+    copy.type = "button";
+    copy.className = "button outline";
+    copy.textContent = "Copy inquiry";
+    const status = document.createElement("p");
+    copy.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(message); status.textContent = "Inquiry copied. Paste it into your preferred application."; }
+      catch { status.textContent = "Could not copy. Select the prepared text below."; }
+    });
+    const preview = document.createElement("pre");
+    preview.className = "rfq-preview";
+    preview.textContent = message;
     const note = document.createElement("p");
     note.textContent =
-      "Your inquiry is prepared, not sent. Review it in WhatsApp before sending. Avoid confidential drawings or sensitive specifications.";
-    result.replaceChildren(note, link);
+      "Your inquiry is prepared, not sent. Review it in email or WhatsApp before sending. For long messages, copy the inquiry instead. Avoid confidential drawings or sensitive specifications.";
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    actions.append(link, email, copy);
+    result.replaceChildren(note, actions, status, preview);
   });
   form.addEventListener("input", (event) => {
     event.target.setCustomValidity?.("");

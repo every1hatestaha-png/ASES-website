@@ -33,18 +33,15 @@
       <p><strong>Casting unit</strong><br />Daroghawala, Lahore.</p>
     </div>
     <div id="rfq-fallback" class="rfq">
-      <h2>Request a quote on WhatsApp</h2>
+      <h2>Request a quotation</h2>
       <p>
         <a href="${whatsapp}">Contact us directly on WhatsApp</a> to discuss
-        your inquiry.
+        your inquiry, or <a href="mailto:${inquiry_email}">email our team</a>.
       </p>
     </div>
-    <form id="rfq" class="rfq" data-whatsapp="${whatsapp}" hidden>
+    <form id="rfq" class="rfq" data-whatsapp="${whatsapp}" data-email="${inquiry_email}" hidden>
       <p>
-        Required fields are marked with an asterisk. The form prepares your
-        inquiry for WhatsApp; it does not send it automatically. Information is
-        included in the WhatsApp link when you continue. Share confidential
-        drawings only through a channel agreed with our team.
+        Required fields are marked with an asterisk. Prepare your inquiry for email or WhatsApp. Nothing is sent by this form. Review the message in your chosen application before sending.
       </p>
       <div class="form-grid">
         <label for="name"
@@ -138,9 +135,10 @@
         </label>
       </div>
       <button type="submit" class="button primary">
-        Prepare WhatsApp inquiry <span aria-hidden="true">↗</span>
+        Prepare inquiry <span aria-hidden="true">↗</span>
       </button>
-      <div id="rfq-result" aria-live="polite"></div>
+      <div id="rfq-result" role="status" aria-live="polite"></div>
+      <details class="rfq-privacy"><summary>Privacy and confidential information</summary><p>This form prepares a message in your browser; it does not upload or save your inquiry on the website. When you open email or WhatsApp, the information is passed to that service. Share only information needed for quotation and arrange a suitable channel for confidential drawings. Email the business contact for privacy questions.</p></details>
     </form>
   </div>
 </section>
