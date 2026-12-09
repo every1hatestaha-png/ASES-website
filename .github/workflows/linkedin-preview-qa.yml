@@ -1,4 +1,4 @@
-name: LinkedIn integration QA
+name: LinkedIn integration build and QA
 on:
   push:
     branches: [linkedin-profile-preview]
