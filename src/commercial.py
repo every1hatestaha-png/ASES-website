@@ -57,6 +57,20 @@ def profiles(data):
         links.append((platform, item["url"]))
     return links
 
+
+def profile_markup(data, contact=False):
+    """Render approved profile links; the icon is decorative and the label is accessible."""
+    links = []
+    for platform, url in profiles(data):
+        icon = ""
+        if platform == "LinkedIn":
+            icon = '<svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 2H3.55A1.55 1.55 0 0 0 2 3.55v16.9A1.55 1.55 0 0 0 3.55 22h16.9A1.55 1.55 0 0 0 22 20.45V3.55A1.55 1.55 0 0 0 20.45 2ZM8 19H5V9h3v10ZM6.5 7.7a1.74 1.74 0 1 1 0-3.48 1.74 1.74 0 0 1 0 3.48ZM19 19h-3v-5.1c0-1.4-.5-2.1-1.6-2.1-1.3 0-1.9.9-1.9 2.1V19h-3V9h2.9v1.4A3.4 3.4 0 0 1 15.4 8.8c2.1 0 3.6 1.2 3.6 4.1V19Z"/></svg> '
+        cls = 'button outline' if contact else 'social-profile'
+        label = f"ASES on {platform}"
+        links.append(f'<a class="{cls}" href="{escape(url, quote=True)}" aria-label="{escape(label, quote=True)}">{icon}{escape(platform)}</a>')
+    return "\n".join(links)
+
+
 def client_markup(client, out):
     name = escape(client["name"])
     logo = client.get("logo", {})

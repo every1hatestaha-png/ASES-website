@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from commercial import approved, capability, sections, downloads, profiles, client_markup, specs, faqs
+from commercial import approved, capability, sections, downloads, profiles, profile_markup, client_markup, specs, faqs
 data = {"capabilities":{}, "industries":[], "workflow":[], "quality":[], "downloads":[], "profiles":[]}
 assert not sections(data) and not capability(data,"cnc-machining") and not profiles(data)
 assert not approved([{"approved_for_publication":False},{"approved_for_publication":"true"}])
@@ -26,3 +26,12 @@ with TemporaryDirectory() as tmp:
     except ValueError: pass
     else: raise AssertionError("Invalid profile accepted")
 print("Commercial approval, escaping, asset and profile checks passed.")
+
+url = "https://www.linkedin.com/company/147090677/"
+data["profiles"] = [{"platform":"LinkedIn","url":url,"approved_for_publication":False}]
+assert not profile_markup(data)
+data["profiles"][0]["approved_for_publication"] = True
+for contact in (False, True):
+    markup = profile_markup(data, contact=contact)
+    assert url in markup and 'aria-label="ASES on LinkedIn"' in markup and 'aria-hidden="true"' in markup
+print("LinkedIn approval and accessible markup passed.")

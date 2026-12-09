@@ -1,6 +1,6 @@
 """Build the static Cloudflare Pages site from templates and verified public data."""
 from html import escape
-from commercial import capability, sections, downloads, profiles, client_markup, specs, faqs
+from commercial import capability, sections, downloads, profiles, profile_markup, client_markup, specs, faqs
 from pathlib import Path
 from string import Template
 import json
@@ -123,7 +123,7 @@ def write_page(route, metadata, organization, content, structured=()):
         phone_label=PHONE_LABEL,
         business_email=BUSINESS_EMAIL,
         inquiry_email=INQUIRY_EMAIL,
-        profile_links="".join(f'<a href="{escape(url, quote=True)}">{escape(label)}</a>' for label, url in profiles(json.loads(read("commercial.json")))),
+        profile_links=profile_markup(json.loads(read("commercial.json"))),
     )
     name = "404.html" if route == "/404" else route.lstrip("/") + "index.html"
     destination = OUT / name
@@ -213,6 +213,7 @@ def build():
             inquiry_email=INQUIRY_EMAIL,
             commercial_sections=sections(commercial),
             company_downloads=downloads(commercial, OUT),
+            contact_profiles=profile_markup(commercial, contact=True),
         )
         structured = ()
         if route not in {"/", "/404"}:
