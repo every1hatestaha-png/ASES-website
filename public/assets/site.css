@@ -131,14 +131,15 @@ img {
   flex-shrink: 0;
   line-height: 1.05;
 }
+/* Keep the transparent artwork readable on the dark site chrome. */
 .brand img,
 .footer-logo {
-  background-color: #d5e1eb;
-  border-radius: 4px;
+  height: auto;
   object-fit: contain;
+  filter: url("/assets/logo-dark-contrast.svg#lift");
 }
 .brand img {
-  padding: 3px;
+  width: 102px;
   flex-shrink: 0;
 }
 .brand strong {
@@ -392,8 +393,8 @@ img {
   font-size: 14px;
 }
 .footer-logo {
+  width: min(216px, 100%);
   margin-bottom: 12px;
-  padding: 6px;
 }
 .public-email {
   overflow-wrap: anywhere;
@@ -462,6 +463,9 @@ textarea {
   }
 }
 @media (max-width: 900px) {
+  .brand img {
+    width: 90px;
+  }
   .nav {
     min-height: 72px;
     flex-wrap: wrap;

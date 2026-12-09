@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <filter id="lift" color-interpolation-filters="sRGB">
+    <feComponentTransfer>
+      <feFuncR type="gamma" exponent="0.52"/>
+      <feFuncG type="gamma" exponent="0.52"/>
+      <feFuncB type="gamma" exponent="0.52"/>
+      <feFuncA type="gamma" exponent="0.66"/>
+    </feComponentTransfer>
+  </filter>
+</svg>
