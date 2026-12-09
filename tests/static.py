@@ -4,7 +4,11 @@ from urllib.parse import urlsplit
 root=Path(__file__).resolve().parents[1]/'dist'; pages=list(root.rglob('*.html')); count=0
 for path in pages:
  doc=BeautifulSoup(path.read_text(),'html.parser'); assert len(doc.select('h1'))==1,path
- assert doc.title and doc.select_one('meta[name=description]') and doc.select_one('link[rel=canonical]')
+ assert doc.title and doc.select_one('meta[name=description]')
+ if path.name == '404.html':
+  assert doc.select_one('meta[name=robots]')['content'] == 'noindex'
+ else:
+  assert doc.select_one('link[rel=canonical]')
  for tag in doc.select('a[href],img[src],script[src],link[href]'):
   u=urlsplit(tag.get('href',tag.get('src','')))
   if u.scheme or u.netloc:continue

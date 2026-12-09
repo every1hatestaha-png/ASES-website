@@ -1,0 +1,92 @@
+{
+  "404": {
+    "title": "Page not found | ASES",
+    "description": "The requested page could not be found."
+  },
+  "about": {
+    "title": "About Arshad Sons Engineering Solutions | Lahore, Pakistan",
+    "description": "Learn about Arshad Sons Engineering Solutions and its industrial manufacturing and engineering services in Lahore, Pakistan."
+  },
+  "contact": {
+    "title": "Request an Engineering or Manufacturing Quote | ASES Lahore",
+    "description": "Contact Arshad Sons Engineering Solutions in Lahore for CNC machining, fabrication, industrial components and manufacturing inquiries."
+  },
+  "facilities": {
+    "title": "Manufacturing Facilities & Casting Unit in Lahore | ASES",
+    "description": "Explore ASES manufacturing facilities in Kahna Kacha and the casting unit in Daroghawala, Lahore, Pakistan."
+  },
+  "home": {
+    "title": "CNC Machining & Industrial Manufacturing in Lahore | ASES",
+    "description": "Arshad Sons Engineering Solutions provides CNC machining, metal fabrication and mechanical engineering support for industrial and automotive businesses in Lahore, Pakistan."
+  },
+  "products": {
+    "title": "Industrial & Automotive Components | ASES Lahore",
+    "description": "Discuss your industrial and automotive component requirements, drawings and quantities with Arshad Sons Engineering Solutions in Lahore."
+  },
+  "services": {
+    "title": "CNC Machining, Fabrication & Engineering Services | ASES Lahore",
+    "description": "Explore CNC machining, metal fabrication, mechanical works and engineering support from Arshad Sons Engineering Solutions in Lahore, Pakistan.",
+    "services": [
+      {
+        "@type": "Service",
+        "@id": "https://arshadsonseng.com/services/#cnc-machining",
+        "name": "CNC machining",
+        "serviceType": "CNC machining",
+        "provider": {
+          "@id": "https://arshadsonseng.com/#organization"
+        },
+        "areaServed": {
+          "@type": "City",
+          "name": "Lahore"
+        },
+        "url": "https://arshadsonseng.com/services/#cnc-machining",
+        "description": "For a CNC machining quotation in Lahore, provide the component drawing, dimensions, material specification, required tolerances and order quantity. The team will review the requirements before confirming feasibility."
+      },
+      {
+        "@type": "Service",
+        "@id": "https://arshadsonseng.com/services/#fabrication",
+        "name": "Metal fabrication",
+        "serviceType": "Metal fabrication",
+        "provider": {
+          "@id": "https://arshadsonseng.com/#organization"
+        },
+        "areaServed": {
+          "@type": "City",
+          "name": "Lahore"
+        },
+        "url": "https://arshadsonseng.com/services/#fabrication",
+        "description": "For industrial metal fabrication inquiries, share drawings or sketches, material requirements, dimensions, quantities and any required finish. ASES reviews the project requirements before confirming scope."
+      },
+      {
+        "@type": "Service",
+        "@id": "https://arshadsonseng.com/services/#mechanical-works",
+        "name": "Mechanical works",
+        "serviceType": "Mechanical works",
+        "provider": {
+          "@id": "https://arshadsonseng.com/#organization"
+        },
+        "areaServed": {
+          "@type": "City",
+          "name": "Lahore"
+        },
+        "url": "https://arshadsonseng.com/services/#mechanical-works",
+        "description": "For mechanical engineering and manufacturing support, describe the component or assembly, its intended application, operating requirements and any existing drawings."
+      },
+      {
+        "@type": "Service",
+        "@id": "https://arshadsonseng.com/services/#engineering-solutions",
+        "name": "Engineering solutions",
+        "serviceType": "Engineering solutions",
+        "provider": {
+          "@id": "https://arshadsonseng.com/#organization"
+        },
+        "areaServed": {
+          "@type": "City",
+          "name": "Lahore"
+        },
+        "url": "https://arshadsonseng.com/services/#engineering-solutions",
+        "description": "For engineering support, outline the manufacturing problem, technical requirements, expected quantities and delivery needs so ASES can assess the request."
+      }
+    ]
+  }
+}

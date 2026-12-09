@@ -1,1 +1,135 @@
-<section class="intro dark"><div class="wrap"><p class="eyebrow">05 / Contact</p><h1>Request a quotation.</h1><p class="lead">Tell us what you need to manufacture.</p></div></section><section class="section"><div class="wrap contact-grid"><div><p class="eyebrow">Business inquiries</p><h2>Contact our team.</h2><p><a href="tel:+923151446111">+92 315 1446111</a></p><a class="button outline" href="https://wa.me/923151446111">WhatsApp <span aria-hidden="true">↗</span></a><h3>Facilities</h3><p><strong>Main manufacturing facility</strong><br>Kahna Kacha Flyover, Defence Road, New Kahna Kacha, Lahore.</p><p><strong>Casting unit</strong><br>Daroghawala, Lahore.</p></div><form id="rfq" class="rfq"><p>Required fields are marked with an asterisk. The form prepares your inquiry for WhatsApp; it does not send it automatically.</p><div class="form-grid"><label for="name">Full name *<input id="name" name="name" type="text" required maxlength="300"></label><label for="company">Company name *<input id="company" name="company" type="text" required maxlength="300"></label><label for="email">Business email *<input id="email" name="email" type="email" required maxlength="300"></label><label for="phone">Phone number *<input id="phone" name="phone" type="tel" required maxlength="300"></label><label for="product">Product or component name<input id="product" name="product" type="text"  maxlength="300"></label><label for="quantity">Estimated quantity<input id="quantity" name="quantity" type="text"  maxlength="300"></label><label class="full" for="capability">Manufacturing capability *<select name="capability" id="capability" required><option value="">Select a capability</option><option>CNC machining</option><option>Fabrication</option><option>Mechanical works</option><option>Engineering solutions</option><option>Other</option></select></label><label class="full" for="requirements">Project requirements *<textarea id="requirements" name="requirements" required rows="6" maxlength="6000"></textarea></label><label class="full" for="specs">Technical specifications (optional)<textarea id="specs" name="specs" rows="3" maxlength="6000"></textarea></label></div><button type="submit" class="button primary">Prepare WhatsApp inquiry <span aria-hidden="true">↗</span></button><div id="rfq-result" aria-live="polite"></div><noscript><p>JavaScript is required to prepare an inquiry. <a href="https://wa.me/923151446111">Contact us directly on WhatsApp.</a></p></noscript></form></div></section>
+<section class="intro dark">
+  <div class="wrap">
+    <p class="eyebrow">05 / Contact</p>
+    <h1>Request a quotation.</h1>
+    <p class="lead">Tell us what you need to manufacture.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap contact-grid">
+    <div>
+      <p class="eyebrow">Business inquiries</p>
+      <h2>Contact our team.</h2>
+      <p><a href="tel:${telephone}">${phone_label}</a></p>
+      <a class="button outline" href="${whatsapp}"
+        >WhatsApp <span aria-hidden="true">↗</span></a
+      >
+      <h3>Facilities</h3>
+      <p>
+        <strong>Main manufacturing facility</strong><br />Kahna Kacha Flyover,
+        Defence Road, New Kahna Kacha, Lahore.
+      </p>
+      <p><strong>Casting unit</strong><br />Daroghawala, Lahore.</p>
+    </div>
+    <div id="rfq-fallback" class="rfq">
+      <h2>Request a quote on WhatsApp</h2>
+      <p>
+        <a href="${whatsapp}">Contact us directly on WhatsApp</a> to discuss
+        your inquiry.
+      </p>
+    </div>
+    <form id="rfq" class="rfq" data-whatsapp="${whatsapp}" hidden>
+      <p>
+        Required fields are marked with an asterisk. The form prepares your
+        inquiry for WhatsApp; it does not send it automatically. Information is
+        included in the WhatsApp link when you continue. Share confidential
+        drawings only through a channel agreed with our team.
+      </p>
+      <div class="form-grid">
+        <label for="name"
+          >Full name *<input
+            id="name"
+            autocomplete="name"
+            name="name"
+            type="text"
+            required
+            maxlength="300" /></label
+        ><label for="company"
+          >Company name *<input
+            id="company"
+            autocomplete="organization"
+            name="company"
+            type="text"
+            required
+            maxlength="300" /></label
+        ><label for="email"
+          >Business email *<input
+            id="email"
+            autocomplete="email"
+            name="email"
+            type="email"
+            required
+            maxlength="300" /></label
+        ><label for="phone"
+          >Phone number with country code *<input
+            id="phone"
+            autocomplete="tel"
+            name="phone"
+            type="tel"
+            required
+            maxlength="300" /></label
+        ><label for="country"
+          >Country<input
+            id="country"
+            name="country"
+            autocomplete="country-name"
+            maxlength="100" /></label
+        ><label for="product"
+          >Product or component name<input
+            id="product"
+            name="product"
+            type="text"
+            maxlength="300" /></label
+        ><label for="quantity"
+          >Estimated quantity<input
+            id="quantity"
+            name="quantity"
+            type="text"
+            maxlength="300" /></label
+        ><label class="full" for="capability"
+          >Manufacturing capability *<select
+            name="capability"
+            id="capability"
+            required
+          >
+            <option value="">Select a capability</option>
+            <option>CNC machining</option>
+            <option>Fabrication</option>
+            <option>Mechanical works</option>
+            <option>Engineering solutions</option>
+            <option>Other</option>
+          </select></label
+        ><label class="full" for="requirements"
+          >Project requirements *<textarea
+            id="requirements"
+            name="requirements"
+            required
+            rows="6"
+            maxlength="6000"
+          ></textarea></label
+        ><label for="material"
+          >Material<input
+            id="material"
+            name="material"
+            maxlength="300" /></label
+        ><label for="delivery"
+          >Required delivery date<input
+            id="delivery"
+            name="delivery"
+            type="date" /></label
+        ><label class="full" for="specs"
+          >Technical specifications (optional)<textarea
+            id="specs"
+            name="specs"
+            rows="3"
+            maxlength="6000"
+          ></textarea>
+        </label>
+      </div>
+      <button type="submit" class="button primary">
+        Prepare WhatsApp inquiry <span aria-hidden="true">↗</span>
+      </button>
+      <div id="rfq-result" aria-live="polite"></div>
+    </form>
+  </div>
+</section>

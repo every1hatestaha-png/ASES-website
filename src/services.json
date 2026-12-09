@@ -1,0 +1,30 @@
+{
+  "cnc-machining": {
+    "name": "CNC machining",
+    "summary": "Machining support for components and industrial manufacturing requirements.",
+    "requirements": "For a CNC machining quotation in Lahore, provide the component drawing, dimensions, material specification, required tolerances and order quantity. The team will review the requirements before confirming feasibility.",
+    "image": "<div class=\"media wide ases-stock\" role=\"img\" aria-label=\"Illustrative stock image: CNC machining\"><img class=\"ases-stock-photo\" src=\"/_optimized/10406128-960.v1.webp\" alt=\"\" width=\"1200\" height=\"800\" loading=\"lazy\" decoding=\"async\" srcset=\"/_optimized/10406128-480.v1.webp 480w, /_optimized/10406128-960.v1.webp 960w\" sizes=\"(max-width: 900px) 90vw, (max-width: 1440px) 43vw, 620px\"><span class=\"ases-stock-caption\" aria-hidden=\"true\">Illustrative stock image</span></div>",
+    "rfq": "/contact/?capability=CNC%20machining"
+  },
+  "fabrication": {
+    "name": "Fabrication",
+    "summary": "Metal fabrication for industrial applications.",
+    "requirements": "For industrial metal fabrication inquiries, share drawings or sketches, material requirements, dimensions, quantities and any required finish. ASES reviews the project requirements before confirming scope.",
+    "image": "<div class=\"media wide ases-stock\" role=\"img\" aria-label=\"Illustrative stock image: Fabrication\"><img class=\"ases-stock-photo\" src=\"/_optimized/27383631-960.v1.webp\" alt=\"\" width=\"1200\" height=\"800\" loading=\"lazy\" decoding=\"async\" srcset=\"/_optimized/27383631-480.v1.webp 480w, /_optimized/27383631-960.v1.webp 960w\" sizes=\"(max-width: 900px) 90vw, (max-width: 1440px) 43vw, 620px\"><span class=\"ases-stock-caption\" aria-hidden=\"true\">Illustrative stock image</span></div>",
+    "rfq": "/contact/?capability=Fabrication"
+  },
+  "mechanical-works": {
+    "name": "Mechanical works",
+    "summary": "Mechanical engineering and manufacturing support.",
+    "requirements": "For mechanical engineering and manufacturing support, describe the component or assembly, its intended application, operating requirements and any existing drawings.",
+    "image": "<div class=\"media wide ases-stock\" role=\"img\" aria-label=\"Illustrative stock image: Mechanical works\"><img class=\"ases-stock-photo\" src=\"/_optimized/28752152-960.v1.webp\" alt=\"\" width=\"1200\" height=\"800\" loading=\"lazy\" decoding=\"async\" srcset=\"/_optimized/28752152-480.v1.webp 480w, /_optimized/28752152-960.v1.webp 960w\" sizes=\"(max-width: 900px) 90vw, (max-width: 1440px) 43vw, 620px\"><span class=\"ases-stock-caption\" aria-hidden=\"true\">Illustrative stock image</span></div>",
+    "rfq": "/contact/?capability=Mechanical%20works"
+  },
+  "engineering-solutions": {
+    "name": "Engineering solutions",
+    "summary": "Engineering support aligned with your manufacturing requirements.",
+    "requirements": "For engineering support, outline the manufacturing problem, technical requirements, expected quantities and delivery needs so ASES can assess the request.",
+    "image": "<div class=\"media wide ases-stock\" role=\"img\" aria-label=\"Illustrative stock image: Engineering solutions\"><img class=\"ases-stock-photo\" src=\"/_optimized/9242207-960.v1.webp\" alt=\"\" width=\"1200\" height=\"800\" loading=\"lazy\" decoding=\"async\" srcset=\"/_optimized/9242207-480.v1.webp 480w, /_optimized/9242207-960.v1.webp 960w\" sizes=\"(max-width: 900px) 90vw, (max-width: 1440px) 43vw, 620px\"><span class=\"ases-stock-caption\" aria-hidden=\"true\">Illustrative stock image</span></div>",
+    "rfq": "/contact/?capability=Engineering%20solutions"
+  }
+}

@@ -1,10 +1,88 @@
-'use strict';
-document.documentElement.classList.add('js');
-const menu=document.querySelector('.menu'),nav=document.querySelector('#navigation');
-function toggle(open,returnFocus=false){nav.classList.toggle('open',open);menu.setAttribute('aria-expanded',String(open));if(returnFocus)menu.focus();}
-menu.addEventListener('click',()=>toggle(menu.getAttribute('aria-expanded')!=='true'));
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.getAttribute('aria-expanded')==='true')toggle(false,true)});
-nav.addEventListener('click',e=>{if(e.target.closest('a'))toggle(false)});
-matchMedia('(max-width:900px)').addEventListener('change',()=>toggle(false));
-const form=document.querySelector('#rfq');
-if(form){const cap=new URLSearchParams(location.search).get('capability');if([...form.capability.options].some(o=>o.value===cap))form.capability.value=cap;form.addEventListener('submit',e=>{e.preventDefault();if(!form.reportValidity())return;const data=new FormData(form),labels={name:'Full name',company:'Company',email:'Business email',phone:'Phone',product:'Component',quantity:'Quantity',capability:'Capability',requirements:'Requirements',specs:'Specifications'};const message=['ASES quotation inquiry',...Array.from(data,([key,value])=>value.trim()?`${labels[key]}: ${value.trim()}`:'').filter(Boolean)].join('\n');const result=document.querySelector('#rfq-result');const note=document.createElement('p');note.textContent='Your inquiry is prepared, not sent. Review it in WhatsApp before sending. Avoid confidential drawings or sensitive specifications.';const a=document.createElement('a');a.className='button outline';a.href='https://wa.me/923151446111?text='+encodeURIComponent(message);a.textContent='Open WhatsApp';result.replaceChildren(note,a);});form.addEventListener('input',()=>document.querySelector('#rfq-result').replaceChildren());}
+"use strict";
+
+const menu = document.querySelector(".mobile-menu");
+const menuSummary = menu.querySelector("summary");
+
+function closeMenu(returnFocus = false) {
+  menu.open = false;
+  if (returnFocus) menuSummary.focus();
+}
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && menu.open) closeMenu(true);
+});
+document.addEventListener("click", (event) => {
+  if (menu.open && !menu.contains(event.target)) closeMenu();
+});
+menu.addEventListener("click", (event) => {
+  if (event.target.closest("a")) closeMenu();
+});
+matchMedia("(max-width:900px)").addEventListener("change", () => closeMenu());
+
+const form = document.querySelector("#rfq");
+if (form) {
+  const result = document.querySelector("#rfq-result");
+  const fallback = document.querySelector("#rfq-fallback");
+  const capability = form.elements.namedItem("capability");
+  const query = new URLSearchParams(location.search);
+  const requestedCapability = query.get("capability");
+  const product = form.elements.namedItem("product");
+  product.value = (query.get("product") || "").slice(0, product.maxLength);
+  if (
+    Array.from(capability.options).some(
+      (option) => option.value === requestedCapability,
+    )
+  ) {
+    capability.value = requestedCapability;
+  }
+
+  const labels = {
+    name: "Full name",
+    company: "Company",
+    email: "Business email",
+    phone: "Phone",
+    country: "Country",
+    product: "Component",
+    quantity: "Quantity",
+    capability: "Capability",
+    requirements: "Requirements",
+    material: "Material",
+    delivery: "Required delivery date",
+    specs: "Specifications",
+  };
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    for (const field of form.querySelectorAll(
+      "input[required], textarea[required]",
+    )) {
+      if (!field.value.trim()) {
+        field.setCustomValidity("Enter a value for this field.");
+        field.reportValidity();
+        return;
+      }
+    }
+    const lines = [];
+    for (const [key, value] of new FormData(form)) {
+      const text = value.trim();
+      if (text && labels[key]) lines.push(labels[key] + ": " + text);
+    }
+    const message = ["ASES quotation inquiry", ...lines].join("\n");
+    const destination = new URL(form.dataset.whatsapp);
+    destination.searchParams.set("text", message);
+    const link = document.createElement("a");
+    link.className = "button outline";
+    link.href = destination;
+    link.textContent = "Open WhatsApp";
+    const note = document.createElement("p");
+    note.textContent =
+      "Your inquiry is prepared, not sent. Review it in WhatsApp before sending. Avoid confidential drawings or sensitive specifications.";
+    result.replaceChildren(note, link);
+  });
+  form.addEventListener("input", (event) => {
+    event.target.setCustomValidity?.("");
+    result.replaceChildren();
+  });
+  fallback.hidden = true;
+  form.hidden = false;
+}

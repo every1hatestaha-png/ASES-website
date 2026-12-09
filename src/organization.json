@@ -1,0 +1,35 @@
+{
+  "@type": "Organization",
+  "@id": "https://arshadsonseng.com/#organization",
+  "name": "Arshad Sons Engineering Solutions",
+  "alternateName": "ASES",
+  "url": "https://arshadsonseng.com/",
+  "telephone": "+923151446111",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Lahore",
+    "addressCountry": "PK"
+  },
+  "location": [
+    {
+      "@type": "Place",
+      "name": "Main manufacturing facility",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Kahna Kacha Flyover, Defence Road, New Kahna Kacha",
+        "addressLocality": "Lahore",
+        "addressCountry": "PK"
+      }
+    },
+    {
+      "@type": "Place",
+      "name": "Casting unit",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Daroghawala",
+        "addressLocality": "Lahore",
+        "addressCountry": "PK"
+      }
+    }
+  ]
+}

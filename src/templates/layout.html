@@ -1,1 +1,66 @@
-<!doctype html><html lang="en"><head>${head}</head><body><a class="skip" href="#main">Skip to content</a><header class="header"><div class="wrap nav"><a class="brand" href="/" aria-label="ASES homepage"><img src="/assets/ases-logo.svg" alt="" width="72" height="48"><span><strong>ASES</strong><small>ENGINEERING SOLUTIONS</small></span></a><button class="menu" type="button" aria-expanded="false" aria-controls="navigation">Menu <span aria-hidden="true">☰</span></button><nav id="navigation" aria-label="Primary"><a href="/">Home</a><a href="/services/">Services</a><a href="/products/">Products</a><a href="/facilities/">Facilities</a><a href="/about/">About</a><a href="/contact/">Contact</a></nav><a class="button primary nav-cta" href="/contact/">Request a quote <span aria-hidden="true">↗</span></a></div></header><main id="main" tabindex="-1">${content}</main><footer class="footer dark"><div class="wrap footer-grid"><div><img class="footer-logo" src="/assets/ases-logo.svg" alt="Arshad Sons Engineering Solutions" width="180" height="120" loading="lazy"><p>Engineering and manufacturing support for industrial and automotive businesses.</p></div><div><h2>Explore</h2><a href="/">Home</a><a href="/services/">Services</a><a href="/products/">Products</a><a href="/facilities/">Facilities</a><a href="/about/">About</a><a href="/contact/">Contact</a></div><div><h2>Contact</h2><a href="tel:+923151446111">+92 315 1446111</a><a href="https://wa.me/923151446111">WhatsApp</a><p>Kahna Kacha Flyover, Defence Road, New Kahna Kacha, Lahore.</p><p>Daroghawala, Lahore.</p></div></div><div class="wrap footline">© Arshad Sons Engineering Solutions <span> Lahore, Pakistan</span></div></footer></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    ${head}
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="header">
+      <div class="wrap nav">
+        <a class="brand" href="/"
+          ><img
+            src="/assets/ases-logo.svg"
+            alt=""
+            width="72"
+            height="48"
+          /><span
+            ><strong>ASES</strong><small>ENGINEERING SOLUTIONS</small></span
+          ></a
+        >
+        <nav class="desktop-nav" aria-label="Primary">${navigation}</nav>
+        <details class="mobile-menu">
+          <summary class="menu" aria-controls="navigation">
+            Menu <span aria-hidden="true">☰</span>
+          </summary>
+          <nav id="navigation" aria-label="Primary">${navigation}</nav>
+        </details>
+        <a class="button primary nav-cta" href="/contact/"
+          >Request a quote <span aria-hidden="true">↗</span></a
+        >
+      </div>
+    </header>
+    <main id="main" tabindex="-1">${content}</main>
+    <footer class="footer dark">
+      <div class="wrap footer-grid">
+        <div>
+          <img
+            class="footer-logo"
+            src="/assets/ases-logo.svg"
+            alt="Arshad Sons Engineering Solutions"
+            width="180"
+            height="120"
+            loading="lazy"
+          />
+          <p>
+            Engineering and manufacturing support for industrial and automotive
+            businesses.
+          </p>
+        </div>
+        <div>
+          <h2>Explore</h2>
+          ${navigation}
+        </div>
+        <div>
+          <h2>Contact</h2>
+          <a href="tel:${telephone}">${phone_label}</a
+          ><a href="${whatsapp}">WhatsApp</a>
+          <p>Kahna Kacha Flyover, Defence Road, New Kahna Kacha, Lahore.</p>
+          <p>Daroghawala, Lahore.</p>
+        </div>
+      </div>
+      <div class="wrap footline">
+        © Arshad Sons Engineering Solutions <span> Lahore, Pakistan</span>
+      </div>
+    </footer>
+  </body>
+</html>
