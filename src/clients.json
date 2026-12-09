@@ -10,9 +10,10 @@
       "source": "https://www.albadarengg.com/assets/images/logo.png",
       "identity_source": "https://paapam.com/members-a-e",
       "permission": {
-        "status": "pending"
+        "status": "approved",
+        "reference": "ASES management confirmation of publication permission in conversation, 2026-12-09"
       },
-      "approved_for_publication": false,
+      "approved_for_publication": true,
       "src": "/assets/clients/al-badar.webp",
       "width": 640,
       "height": 403,
@@ -29,16 +30,17 @@
     "name": "TBM Automobile Pvt Ltd"
   },
   {
-    "name": "United Auto Industry Pvt Ltd",
+    "name": "United Auto Industries (Pvt.) Ltd.",
     "logo": {
       "identity_verified": true,
       "verified_name": "United Auto Industries (Pvt.) Ltd.",
       "source": "https://unitedmotorcycle.com.pk/media/2025/05/united-logo.png",
       "identity_source": "https://pama.org.pk/2021/11/15/united-auto-industries-pvt-ltd/",
       "permission": {
-        "status": "pending"
+        "status": "approved",
+        "reference": "ASES management confirmation of publication permission in conversation, 2026-12-09"
       },
-      "approved_for_publication": false,
+      "approved_for_publication": true,
       "src": "/assets/clients/united-auto.png",
       "width": 167,
       "height": 78,
