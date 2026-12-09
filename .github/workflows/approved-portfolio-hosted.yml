@@ -1,0 +1,69 @@
+name: Approved portfolio hosted QA
+on:
+  push:
+    branches: [client-portfolio-review]
+    paths: ['.github/workflows/approved-portfolio-hosted.yml']
+permissions:
+  contents: read
+jobs:
+  hosted:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify hosted portfolio
+        run: |
+          npm install --no-save playwright
+          cat > verify.cjs <<'JS'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          const crypto=require('node:crypto');
+          (async()=>{
+            const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+            const p=await b.newPage();
+            const base='https://2d2daa93.ases-website.pages.dev', site='https://arshadsonseng.com';
+            for(const [path,hash] of [['al-badar.webp','42418dc68ccccea28bcb5bf14536456c752dad03265e3c9e5c7e752e133ec25f'],['united-auto.png','bcd1f22f7e4bea5a319755a708ed40661b94c597c465b8dd872a3085b12f9d0a']]){
+              const r=await p.goto(base+'/assets/clients/'+path);
+              assert.equal(r.status(),200);
+              assert.equal(crypto.createHash('sha256').update(await r.body()).digest('hex'),hash);
+            }
+            for(const width of [320,390,768,1440]){
+              await p.setViewportSize({width,height:900});
+              for(const route of ['/','/about/']){
+                const r=await p.goto(base+route);
+                assert.equal(r.status(),200);
+                assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),site+route);
+                assert.equal(await p.locator('.client-list li').count(),7);
+                assert.equal(await p.locator('.client-list img').count(),2);
+                assert.equal(await p.locator('.client-list .client-name').count(),5);
+                assert.equal(await p.locator('.client-review-notice').count(),0);
+                await p.locator('#client-portfolio').scrollIntoViewIfNeeded();
+                assert(await p.locator('.client-logo').evaluateAll(async imgs=>{await Promise.all(imgs.map(i=>i.decode()));return imgs.every(i=>i.naturalWidth>0)}));
+                assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+                if(width===390||width===1440)await p.locator('#client-portfolio').screenshot({path:'portfolio-'+(route==='/'?'home':'about')+'-'+width+'.png'});
+              }
+            }
+            console.log('PASS 8 hosted layouts; both logo SHA-256 hashes match; five name fallbacks retained');
+            const routes=['/','/services/','/products/','/facilities/','/about/','/contact/','/services/cnc-machining/','/services/fabrication/','/services/mechanical-works/','/services/engineering-solutions/'];
+            for(const route of routes){
+              const r=await p.goto(base+route);assert.equal(r.status(),200);
+              assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),site+route);
+              assert(await p.locator('footer a[href="https://www.linkedin.com/company/147090677/"]').count());
+              assert(await p.locator('link[rel=icon][href="/favicon-96.png"]').count());
+              assert(await p.locator('a[href="mailto:info@arshadsonseng.com"]').count());
+              assert(await p.locator('a[href="mailto:contact@arshadsonseng.com"]').count());
+              assert(await p.locator('a[href="https://wa.me/923151446111"]').count());
+            }
+            await p.goto(base+'/contact/');assert.equal(await p.locator('#rfq').getAttribute('action'),null);
+            console.log('PASS all ten public routes, canonical, favicon, LinkedIn, email, WhatsApp and disabled RFQ backend');
+            await b.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+          node verify.cjs
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: approved-portfolio-hosted-screenshots
+          path: portfolio-*.png
