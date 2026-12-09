@@ -1,0 +1,74 @@
+name: ASES verified artifact preview deployment
+on:
+  push:
+    branches: [commercial-upgrade-preview]
+    paths:
+      - '.github/workflows/commercial-preview-deploy.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  deploy-preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ff2a8968e5999dcb68ff91b74d3e0853
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - name: Check authorized deployment credential
+        id: credentials
+        shell: bash
+        run: |
+          if [[ -z "$CLOUDFLARE_API_TOKEN" ]]; then
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No existing CLOUDFLARE_API_TOKEN configured; deployment not attempted."
+          else
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Download and verify the exact previously tested build artifact
+        if: steps.credentials.outputs.available == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -H 'Accept: application/vnd.github+json' repos/every1hatestaha-png/ASES-website/actions/artifacts/16297167268/zip > verified.zip
+          echo 'df876bc8f0693742e21a38ed7f9f1e68ad5b2d1c66f988bb66e7900133e4704e  verified.zip' | sha256sum -c -
+          unzip -q verified.zip
+          test -f dist/index.html
+          test ! -e dist/_worker.js
+          test ! -d dist/functions
+      - name: Deploy only to existing Pages preview branch
+        if: steps.credentials.outputs.available == 'true'
+        run: |
+          npx --yes wrangler@4 pages deploy dist --project-name ases-website --branch commercial-upgrade-preview --commit-hash 975aa679e1146237a97c51b905aa3809d6f6b0d6 --commit-message 'Verified commercial preview' 2>&1 | tee deploy.log
+        shell: bash
+      - name: Verify preview routes and production comparison
+        if: steps.credentials.outputs.available == 'true'
+        run: |
+          python - <<'PY'
+          import urllib.request, xml.etree.ElementTree as ET, pathlib
+          preview='https://commercial-upgrade-preview.ases-website.pages.dev'
+          production='https://arshadsonseng.com'
+          with urllib.request.urlopen(preview+'/sitemap.xml', timeout=30) as response:
+              root=ET.fromstring(response.read())
+          routes=['/']+[u.text.removeprefix(production) for u in root.findall('.//{*}loc') if u.text!=production+'/']
+          for route in routes:
+              with urllib.request.urlopen(preview+route,timeout=30) as response:
+                  html=response.read().decode()
+                  assert response.status==200
+                  assert 'noindex' in response.headers.get('X-Robots-Tag','').lower()
+                  assert f'href="{production+route}"' in html
+                  print('PASS',route)
+          PY
+          mkdir -p lighthouse
+          npx --yes lighthouse@12 https://arshadsonseng.com --output=json --output-path=lighthouse/production-mobile.json --chrome-flags='--headless --no-sandbox' --quiet
+          npx --yes lighthouse@12 https://commercial-upgrade-preview.ases-website.pages.dev --output=json --output-path=lighthouse/preview-mobile.json --chrome-flags='--headless --no-sandbox' --quiet
+          npx --yes lighthouse@12 https://arshadsonseng.com --preset=desktop --output=json --output-path=lighthouse/production-desktop.json --chrome-flags='--headless --no-sandbox' --quiet
+          npx --yes lighthouse@12 https://commercial-upgrade-preview.ases-website.pages.dev --preset=desktop --output=json --output-path=lighthouse/preview-desktop.json --chrome-flags='--headless --no-sandbox' --quiet
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.credentials.outputs.available == 'true'
+        with:
+          name: ases-preview-deployment-evidence
+          path: |
+            lighthouse/
+            deploy.log
+          if-no-files-found: warn
