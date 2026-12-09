@@ -608,3 +608,34 @@ textarea {
 .breadcrumbs a {
   text-underline-offset: 0.2em;
 }
+
+.button span[aria-hidden="true"],
+.textlink span[aria-hidden="true"] {
+  display: inline-block;
+  position: relative;
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  font-size: 0;
+  vertical-align: middle;
+}
+.button span[aria-hidden="true"]::before,
+.textlink span[aria-hidden="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 1px 1px auto auto;
+  width: 6px;
+  height: 6px;
+  border-top: 1.5px solid;
+  border-right: 1.5px solid;
+}
+.button span[aria-hidden="true"]::after,
+.textlink span[aria-hidden="true"]::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: 0;
+  width: 12px;
+  border-top: 1.5px solid;
+  transform: rotate(-45deg);
+}

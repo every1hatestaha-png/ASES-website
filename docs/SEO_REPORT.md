@@ -15,7 +15,7 @@
 | Service discovery | The four capabilities are sections on one services page. The sitemap and internal crawl exposed no dedicated service URLs or component detail URLs. |
 | Main imagery | Inspected decorative image elements use empty alt text inside containers with labels that identify illustrations as stock. The brand accessible-name defect is tracked in `AUDIT.md`. |
 
-Production sources  
+Production sources
 [Robots](https://arshadsonseng.com/robots.txt) · [Sitemap](https://arshadsonseng.com/sitemap.xml) · [Services](https://arshadsonseng.com/services/) · [Project alias](https://ases-website.pages.dev/) · [Deployment alias](https://1f18b060.ases-website.pages.dev/)
 
 ## Indexing verification
