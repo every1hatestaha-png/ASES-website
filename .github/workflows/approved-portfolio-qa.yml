@@ -1,0 +1,96 @@
+name: Approved portfolio release QA
+on:
+  push:
+    branches: [client-portfolio-review]
+    paths: ['src/clients.json','src/client-logos/approved/**','.github/workflows/approved-portfolio-qa.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build and regression tests
+        run: |
+          pip install -r requirements-test.txt pillow blake3
+          python src/build.py
+          python tests/static.py
+          python tests/commercial.py
+          python tests/linkedin.py
+          node --check public/assets/site.js
+          CHROMIUM_PATH=/usr/bin/google-chrome python tests/browser.py
+      - name: Check exact approved artwork and render portfolio
+        run: |
+          python - <<'PY'
+          import json,hashlib
+          from pathlib import Path
+          from PIL import Image
+          from bs4 import BeautifulSoup
+          from playwright.sync_api import sync_playwright
+          import threading,http.server,functools
+          root=Path('dist')
+          cfg=json.loads(Path('src/clients.json').read_text())
+          assert len(cfg)==7
+          approved=[c for c in cfg if c.get('logo',{}).get('approved_for_publication') is True]
+          assert len(approved)==2
+          for c in approved:
+              l=c['logo']; f=root/l['src'].lstrip('/')
+              assert l['permission']['status']=='approved'
+              im=Image.open(f).convert('RGBA')
+              assert list(im.size)==[l['width'],l['height']]
+              assert im.getchannel('A').getextrema()[0]==0
+          assert {p.name for p in (root/'assets/clients').iterdir()}=={'al-badar.webp','united-auto.png'}
+          for f in [root/'index.html',root/'about/index.html']:
+              s=BeautifulSoup(f.read_text(),'html.parser')
+              assert len(s.select('.client-list li'))==7
+              assert len(s.select('.client-list img'))==2
+              assert len(s.select('.client-list .client-name'))==5
+              assert not s.select('.client-review-notice')
+          server=http.server.ThreadingHTTPServer(('127.0.0.1',8768),functools.partial(http.server.SimpleHTTPRequestHandler,directory=str(root)))
+          threading.Thread(target=server.serve_forever,daemon=True).start()
+          with sync_playwright() as p:
+              b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+              page=b.new_page()
+              for width in [320,390,768,1440]:
+                  page.set_viewport_size({'width':width,'height':900})
+                  for route in ['/','/about/']:
+                      page.goto('http://127.0.0.1:8768'+route)
+                      section=page.locator('#client-portfolio')
+                      section.scroll_into_view_if_needed()
+                      page.locator('.client-logo').evaluate_all('(imgs)=>Promise.all(imgs.map(i=>i.decode()))')
+                      assert page.locator('.client-logo').evaluate_all('(imgs)=>imgs.every(i=>i.naturalWidth>0)')
+                      assert not page.evaluate('document.documentElement.scrollWidth>innerWidth')
+                      if width in [390,1440]:section.screenshot(path=f'portfolio-{route.strip("/") or "home"}-{width}.png')
+              b.close()
+          print('PASS two transparent approved logos, five name fallbacks, eight portfolio layout checks')
+          PY
+      - name: Export tested Pages manifest
+        run: |
+          python - <<'PY'
+          import base64,json,hashlib,mimetypes
+          from pathlib import Path
+          from blake3 import blake3
+          for file in sorted(Path('dist').rglob('*')):
+              if not file.is_file():continue
+              path=file.relative_to('dist').as_posix()
+              data=file.read_bytes()
+              encoded=base64.b64encode(data).decode()
+              ext=file.suffix.lstrip('.')
+              key=blake3((encoded+ext).encode()).hexdigest()[:32]
+              print('ASESFILE '+json.dumps(dict(path=path,key=key,sha256=hashlib.sha256(data).hexdigest(),size=len(data),mime=mimetypes.guess_type(path)[0] or 'application/octet-stream'),separators=(',',':')))
+              if ext in {'html','css','js','xml','txt','json'} or path=='_headers' or path.startswith('assets/clients/'):
+                  for i in range(0,len(encoded),3000):
+                      print('ASESDATA '+json.dumps([path,i//3000,encoded[i:i+3000]],separators=(',',':')))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: approved-portfolio-tested-build
+          path: |
+            dist/
+            portfolio-*.png

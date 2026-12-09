@@ -6,7 +6,7 @@ src/commercial.json is intentionally empty. Add only approved public records; ne
 - industries, workflow, quality: approved_for_publication: true, title and description. Workflow list order is management-approved order.
 - downloads: approved_for_publication: true, title, path under /assets/downloads/ ending in .pdf; place the final approved PDF in public/assets/downloads.
 - profiles: approved_for_publication: true, platform (LinkedIn or Google Business Profile), genuine URL. Confirm ownership before entry.
-- clients.json: existing seven names remain; optional logo object with approved_for_publication: true, source, permission, transparent: true, src under /assets/clients/, width and height. Visually verify transparency, authenticity and rights before publishing.
+- clients.json keeps the seven client names. Refer to the [client logo manifest](CLIENT_LOGO_MANIFEST.md) for the approval fields, local staging directories and private review build.
 - products.json: existing explicit approval gate and unique slug retained, catalogue now includes application descriptions and individual pages use shared specifications display. Add only approved public entries and genuine images.
 ## RFQ
 Both WhatsApp and email drafts are prepared locally; copy fallback supports long messages. No automatic send, tracking, storage, or attachments added. Customer privacy note describes the form behavior; management must approve broader retention/privacy policies.

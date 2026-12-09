@@ -1,4 +1,5 @@
 """Build the static Cloudflare Pages site from templates and verified public data."""
+from argparse import ArgumentParser
 from html import escape
 from commercial import capability, sections, downloads, profiles, profile_markup, client_markup, specs, faqs
 from pathlib import Path
@@ -11,7 +12,6 @@ from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src"
-OUT = ROOT / "dist"
 SITE = "https://arshadsonseng.com"
 TELEPHONE = "+923151446111"
 PHONE_LABEL = "+92 315 1446111"
@@ -45,9 +45,12 @@ def navigation(route):
     )
 
 
-def render_client_list():
+def render_client_list(out, review):
     clients = json.loads(read("clients.json"))
-    return "\n".join(client_markup(client, OUT) for client in clients)
+    return "\n".join(
+        client_markup(client, out, logo_sources=SOURCE / "client-logos", review=review)
+        for client in clients
+    )
 
 
 def template(relative, **data):
@@ -112,7 +115,7 @@ def head(route, metadata, organization, structured=()):
     return template("templates/head.html", title=title, description=description, search=search)
 
 
-def write_page(route, metadata, organization, content, structured=()):
+def write_page(out, route, metadata, organization, content, structured=()):
     page = template(
         "templates/layout.html",
         head=head(route, metadata, organization, structured),
@@ -126,20 +129,20 @@ def write_page(route, metadata, organization, content, structured=()):
         profile_links=profile_markup(json.loads(read("commercial.json"))),
     )
     name = "404.html" if route == "/404" else route.lstrip("/") + "index.html"
-    destination = OUT / name
+    destination = out / name
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(page + "\n", encoding="utf-8")
 
 
-def write_sitemap(routes):
+def write_sitemap(out, routes):
     root = ElementTree.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
     for route, lastmod in routes:
         url = ElementTree.SubElement(root, "url")
         ElementTree.SubElement(url, "loc").text = SITE + route
         if lastmod:
             ElementTree.SubElement(url, "lastmod").text = lastmod
-    ElementTree.ElementTree(root).write(OUT / "sitemap.xml", xml_declaration=True, encoding="utf-8")
-    (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n",
+    ElementTree.ElementTree(root).write(out / "sitemap.xml", xml_declaration=True, encoding="utf-8")
+    (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n",
                                    encoding="utf-8")
 
 
@@ -154,7 +157,7 @@ def product_links(products):
     return '<section class="section"><div class="wrap"><h2>Component catalogue</h2><ul>' + links + '</ul></div></section>'
 
 
-def render_product(item):
+def render_product(out, item):
     rows = [(label, item[key]) for label, key in [
         ("Material", "material"), ("Dimensions", "dimensions"), ("Manufacturing process", "process"),
         ("Public drawing reference", "public_drawing_reference"),
@@ -164,7 +167,7 @@ def render_product(item):
     image = ""
     if item.get("image"):
         photo = item["image"]
-        if not photo["src"].startswith("/assets/") or not (OUT / photo["src"].lstrip("/")).is_file():
+        if not photo["src"].startswith("/assets/") or not (out / photo["src"].lstrip("/")).is_file():
             raise ValueError("Product photographs must be local published assets")
         image = (
             f'<img src="{escape(photo["src"])}" alt="{escape(photo["alt"])}" '
@@ -176,10 +179,13 @@ def render_product(item):
                     rfq=escape("/contact/?" + urlencode({"product": item["name"]}), quote=True))
 
 
-def build():
-    if OUT.exists():
-        shutil.rmtree(OUT)
-    shutil.copytree(ROOT / "public", OUT)
+def build(review_client_logos=False):
+    out = ROOT / ("dist-client-review" if review_client_logos else "dist")
+    if (ROOT / "public/assets/clients").exists():
+        raise ValueError("Store client logos under src/client-logos so only selected files are copied")
+    if out.exists():
+        shutil.rmtree(out)
+    shutil.copytree(ROOT / "public", out)
     metadata = json.loads(read("metadata.json"))
     organization = json.loads(read("organization.json"))
     commercial = json.loads(read("commercial.json"))
@@ -199,11 +205,17 @@ def build():
     if len(set(slugs)) != len(slugs) or any(not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug) for slug in slugs):
         raise ValueError("Published product slugs must be unique lowercase URL slugs")
 
+    clients = render_client_list(out, review_client_logos)
+    review_notice = (
+        '<p class="client-review-notice">Logo candidates for review. Publication approval pending.</p>'
+        if review_client_logos else ""
+    )
     routes = {path: slug for path, (slug, _) in NAV.items()} | {"/404": "404"}
     for route, slug in routes.items():
         content = template(
             f"pages/{slug}.html",
-            clients=render_client_list(),
+            clients=clients,
+            client_review_notice=review_notice,
             service_sections="\n".join(read(f"templates/services/{key}.html") for key in services),
             catalogue=product_links(products),
             whatsapp=WHATSAPP,
@@ -212,7 +224,7 @@ def build():
             business_email=BUSINESS_EMAIL,
             inquiry_email=INQUIRY_EMAIL,
             commercial_sections=sections(commercial),
-            company_downloads=downloads(commercial, OUT),
+            company_downloads=downloads(commercial, out),
             contact_profiles=profile_markup(commercial, contact=True),
         )
         structured = ()
@@ -220,7 +232,7 @@ def build():
             crumb, schema = breadcrumbs(route, NAV[route][1], None)
             content = crumb + content
             structured = (schema,)
-        write_page(route, metadata[slug], organization, content, structured)
+        write_page(out, route, metadata[slug], organization, content, structured)
 
     for slug, service in services.items():
         route = f"/services/{slug}/"
@@ -235,16 +247,16 @@ def build():
                   "name": label, "url": SITE + route,
                   "description": service["summary"], "provider": {"@id": organization["@id"]},
                   "areaServed": {"@type": "City", "name": "Lahore"}}
-        write_page(route, service,
+        write_page(out, route, service,
                    organization, crumb + body, (schema, crumb_schema))
 
     for item in products:
         route = f'/products/{item["slug"]}/'
         crumb, schema = breadcrumbs(route, item["name"], ("/products/", "Products"))
-        write_page(route, {"title": item["name"] + " | ASES", "description": item["applications"]},
-                   organization, crumb + render_product(item), (schema,))
+        write_page(out, route, {"title": item["name"] + " | ASES", "description": item["applications"]},
+                   organization, crumb + render_product(out, item), (schema,))
 
-    write_sitemap([
+    write_sitemap(out, [
         *((route, metadata[slug].get("lastmod")) for route, (slug, _) in NAV.items()),
         *((f"/services/{slug}/", data.get("lastmod")) for slug, data in services.items()),
         *((f'/products/{item["slug"]}/', item.get("lastmod")) for item in products),
@@ -252,4 +264,8 @@ def build():
 
 
 if __name__ == "__main__":
-    build()
+    parser = ArgumentParser(description="Build the ASES static website")
+    parser.add_argument("--review-client-logos", action="store_true",
+                        help="Build verified, unapproved candidates for the private review only")
+    args = parser.parse_args()
+    build(review_client_logos=args.review_client_logos)

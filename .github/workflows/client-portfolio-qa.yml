@@ -1,0 +1,80 @@
+name: Client portfolio release QA
+on:
+  push:
+    branches: [client-portfolio-review]
+    paths: ['.github/workflows/client-portfolio-qa.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Standard build and regression tests
+        run: |
+          pip install -r requirements-test.txt
+          python src/build.py
+          python tests/static.py
+          python tests/commercial.py
+          python tests/linkedin.py
+          node --check public/assets/site.js
+          CHROMIUM_PATH=/usr/bin/google-chrome python tests/browser.py
+      - name: Verify approval boundaries and deployed public preview
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          from bs4 import BeautifulSoup
+          from playwright.sync_api import sync_playwright
+          root=Path('dist')
+          cfg=json.loads(Path('src/clients.json').read_text())
+          names=[c['name'] for c in cfg]
+          assert len(names)==7 and len(set(names))==7
+          assert not any(c.get('logo',{}).get('approved_for_publication') for c in cfg)
+          assert not (root/'assets/clients').exists()
+          for f in [root/'index.html',root/'about/index.html']:
+              soup=BeautifulSoup(f.read_text(),'html.parser')
+              assert [x.get_text(strip=True) for x in soup.select('.client-list li')]==names
+              assert not soup.select('.client-list img,.client-review-notice')
+          print('PASS standard build: seven text fallbacks; no pending artwork or review notice')
+          base='https://6a2ae98b.ases-website.pages.dev'
+          prod='https://arshadsonseng.com'
+          with sync_playwright() as p:
+              browser=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+              page=browser.new_page()
+              for width in [320,375,390,768,1024,1440,1920]:
+                  page.set_viewport_size({'width':width,'height':900})
+                  for route in ['/','/about/']:
+                      r=page.goto(base+route); assert r.status==200
+                      assert 'noindex' in r.headers.get('x-robots-tag','').lower()
+                      assert page.locator('.client-list li').all_inner_texts()==names
+                      assert page.locator('.client-list img,.client-review-notice').count()==0
+                      assert not page.evaluate('document.documentElement.scrollWidth>innerWidth')
+                      assert page.locator('link[rel=canonical]').get_attribute('href')==prod+route
+                      assert page.locator('footer a[href="https://www.linkedin.com/company/147090677/"]').count()==1
+                      assert page.locator('link[rel=icon][href="/favicon-96.png"]').count()==1
+                      if width in [390,1440]:
+                          page.locator('#client-portfolio').screenshot(path=f'portfolio-{route.strip("/") or "home"}-{width}.png')
+              print('PASS hosted preview: 14 portfolio viewport checks, all seven fallbacks, no pending artwork, noindex and canonical verified')
+              for path in ['/assets/clients/al-badar.webp','/assets/clients/united-auto.png']:
+                  r=page.goto(base+path); assert r.status==404, (path,r.status)
+              print('PASS both pending logo asset URLs return 404')
+              page.goto(base+'/contact/')
+              assert page.locator('main a[href="https://www.linkedin.com/company/147090677/"]').count()==1
+              assert page.locator('a[href="mailto:info@arshadsonseng.com"]').count()
+              assert page.locator('a[href="mailto:contact@arshadsonseng.com"]').count()
+              assert page.locator('#rfq').get_attribute('action') is None
+              print('PASS contact links and disabled submission backend retained')
+              browser.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: portfolio-public-preview-evidence
+          path: portfolio-*.png

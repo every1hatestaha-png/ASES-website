@@ -21,7 +21,7 @@ Browser tests use Chromium at `/usr/bin/chromium` by default. Set `CHROMIUM_PATH
 
 - Use `src/pages/` for top-level pages and `src/templates/` for shared presentation.
 - Use `src/metadata.json`, `src/organization.json`, and `src/services.json` for search metadata, published company facts, and service content.
-- Maintain `src/clients.json` using the reviewed client manifest. Obtain publication permission before adding logos and confirm any variant company name before changing the supplied spelling.
+- Maintain approved client assets from `src/clients.json` and the [logo review manifest](docs/CLIENT_LOGO_MANIFEST.md). Keep pending originals in the local ignored staging directory. Build the private review separately with `python src/build.py --review-client-logos`. Only deploy the regular `dist/` build to public Pages.
 - To publish a catalogue entry in `src/products.json`, provide a unique lowercase `slug`, `name`, `category`, and `applications`. Optional strings include `material`, `dimensions`, `process` and public drawing reference `public_drawing_reference`. `specifications` maps public labels to public values. `image` takes a local `src` under `/assets/`, `alt`, `width`, and `height`. Only records with `approved_for_publication: true` are built. Keep confidential data outside this public repository.
 - Keep original deployment stock-photo URLs and captions. Responsive replacements are in `public/_optimized/`. Give changed optimized images a new versioned filename because their current names are cached immutably. Update both `srcset` and `src` references.
 

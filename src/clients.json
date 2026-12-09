@@ -1,9 +1,53 @@
 [
-  {"name": "Pak Star Automobile Pvt Ltd"},
-  {"name": "Al Badar Engineering Company Pvt Ltd"},
-  {"name": "Senior Automobile Pvt Ltd"},
-  {"name": "Hi Power Automobile Pvt Ltd"},
-  {"name": "TBM Automobile Pvt Ltd"},
-  {"name": "United Auto Industry Pvt Ltd"},
-  {"name": "Automotive Engineering Pvt Ltd"}
+  {
+    "name": "Pak Star Automobile Pvt Ltd"
+  },
+  {
+    "name": "Al Badar Engineering Company Pvt Ltd",
+    "logo": {
+      "identity_verified": true,
+      "verified_name": "Al Badar Engineering Company (Pvt) Ltd.",
+      "source": "https://www.albadarengg.com/assets/images/logo.png",
+      "identity_source": "https://paapam.com/members-a-e",
+      "permission": {
+        "status": "approved",
+        "reference": "ASES management confirmation of publication permission in conversation, 2026-12-09"
+      },
+      "approved_for_publication": true,
+      "src": "/assets/clients/al-badar.webp",
+      "width": 640,
+      "height": 403,
+      "transparent": true
+    }
+  },
+  {
+    "name": "Senior Automobile Pvt Ltd"
+  },
+  {
+    "name": "Hi Power Automobile Pvt Ltd"
+  },
+  {
+    "name": "TBM Automobile Pvt Ltd"
+  },
+  {
+    "name": "United Auto Industries (Pvt.) Ltd.",
+    "logo": {
+      "identity_verified": true,
+      "verified_name": "United Auto Industries (Pvt.) Ltd.",
+      "source": "https://unitedmotorcycle.com.pk/media/2025/05/united-logo.png",
+      "identity_source": "https://pama.org.pk/2021/11/15/united-auto-industries-pvt-ltd/",
+      "permission": {
+        "status": "approved",
+        "reference": "ASES management confirmation of publication permission in conversation, 2026-12-09"
+      },
+      "approved_for_publication": true,
+      "src": "/assets/clients/united-auto.png",
+      "width": 167,
+      "height": 78,
+      "transparent": true
+    }
+  },
+  {
+    "name": "Automotive Engineering Pvt Ltd"
+  }
 ]
