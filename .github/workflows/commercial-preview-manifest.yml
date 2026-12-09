@@ -1,0 +1,38 @@
+name: Export tested artifact for Pages Direct Upload
+on:
+  push:
+    branches: [commercial-upgrade-preview]
+    paths:
+      - '.github/workflows/commercial-preview-manifest.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  manifest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify and export exact tested artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/every1hatestaha-png/ASES-website/actions/artifacts/16297167268/zip > verified.zip
+          echo 'df876bc8f0693742e21a38ed7f9f1e68ad5b2d1c66f988bb66e7900133e4704e  verified.zip' | sha256sum -c -
+          python -m pip install blake3
+          python - <<'PY'
+          import zipfile,hashlib,base64,json,mimetypes
+          from pathlib import PurePosixPath
+          from blake3 import blake3
+          z=zipfile.ZipFile('verified.zip')
+          for name in sorted(z.namelist()):
+              if not name.startswith('dist/') or name.endswith('/'): continue
+              path=name[5:]
+              data=z.read(name)
+              encoded=base64.b64encode(data).decode()
+              ext=PurePosixPath(path).suffix.lstrip('.')
+              key=blake3((encoded+ext).encode()).hexdigest()[:32]
+              print('ASESFILE '+json.dumps(dict(path=path,key=key,sha256=hashlib.sha256(data).hexdigest(),gitblob=hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest(),size=len(data),mime=mimetypes.guess_type(path)[0] or 'application/octet-stream'),separators=(',',':')))
+              if ext in {'html','css','js','xml','txt','json'} or path in {'_headers','_redirects'}:
+                  for i in range(0,len(encoded),3000):
+                      print('ASESDATA '+json.dumps([path,i//3000,encoded[i:i+3000]],separators=(',',':')))
+          PY
