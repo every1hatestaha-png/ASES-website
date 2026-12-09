@@ -1,4 +1,4 @@
-name: ASES favicon build and verification
+name: ASES favicon build and QA
 on:
   push:
     branches: [favicon-search-preview]
