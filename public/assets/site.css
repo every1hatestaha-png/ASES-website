@@ -606,7 +606,10 @@ textarea {
   min-width: 0;
   min-height: 112px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
+  align-content: center;
+  gap: 8px;
   border-top: 1px solid var(--line);
   padding: 16px 8px;
   text-align: center;
