@@ -28,3 +28,7 @@ Search Console and Bing Webmaster Tools access was unavailable in this task. Act
 4. After source changes, repeat the crawl and validate JSON-LD, render a preview and check chosen canonicals. Use genuine company details and substantive distinct service content before adding schema or pages.
 
 [Google URL Inspection](https://support.google.com/webmasters/answer/9012289) · [Bing Webmaster Tools](https://www.bing.com/webmasters/)
+
+## Recovery build
+
+The candidate reinstates the social image, ships a favicon, emits local crawlable pages for the four verified service categories and includes them in the sitemap. The existing six canonical URLs and fragment targets stay available. The new pages have self-referential production canonicals, unique metadata, service data and visible breadcrumbs with BreadcrumbList schema. The custom 404 now has noindex without a self-canonical or social card. The Pages project-hostname duplicate remains a host-level decision. Search platform verification is still pending authorized property access.

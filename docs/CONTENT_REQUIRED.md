@@ -2,7 +2,7 @@
 
 ## Source and release
 
-- Provide the exact working project behind production, with generator or templates, static assets, lockfile if present, deployment configuration and test scripts. An archive is sufficient. Include the published output directory, production build command and direct-upload procedure. Supply configuration keys by name and deliver any secret values via the established secret store.
+- The editable source has been recovered. Keep the direct-upload project and build procedure under release control. Supply any future private configuration keys by name and deliver secret values through the established secret store.
 - Confirm who owns Cloudflare release approval, the public www and Pages alias policies, and whether the injected analytics beacon is intended.
 
 ## Homepage, services and catalogue

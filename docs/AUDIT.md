@@ -87,3 +87,13 @@ P0 means a site outage, sensitive data disclosure or a similarly critical incide
 ### Confirmed cause of mobile header shift
 
 In a Chromium run that paused only `/assets/site.js`, the 390 px header rendered at 381.34 px with the navigation expanded. When the deferred script added the root `.js` class, the navigation became hidden and the header shrank to 73 px. The main content moved up by 308.34 px. At 1440 px, the header stayed at 83 px. ASES-03 can now be reproduced independently of image loading. Use a stable initial disclosure that preserves mobile navigation if the deferred script fails. Verify the header size and disclosure at slow speeds and with JavaScript disabled. [Production homepage](https://arshadsonseng.com/)
+
+## Source recovered and candidate fixes
+
+The uploaded review archive used a static Python build. Its JavaScript exactly matched production, while deployment HTML, CSS, branding, image delivery and metadata differed. Commit `30ce155` established the byte-for-byte public baseline in the formerly empty repository. The recovery branch retains the observed response policy and current visual assets, phone number, canonical domain, legacy routes and WhatsApp behavior.
+
+- ASES-01 and ASES-03 are fixed by the explicit brand text and native mobile navigation. At 390 px the header holds at 73 px with normal, disabled and blocked JavaScript.
+- ASES-02 and ASES-06 are fixed with a raster social preview and favicon verified against the latest transparent logo.
+- ASES-05 is addressed with width-based local WebP sources and high hero priority. Legacy JPEG paths are retained.
+- ASES-07, ASES-09, ASES-10, ASES-11 and ASES-12 are addressed in the recovery build through 404 metadata, shared contact data, image styles and cache controls, removal of unused placeholder rules, and an active no-JavaScript contact fallback.
+- ASES-04, ASES-08 and ASES-13 remain deployment or account policy items. The production analytics source and intended policy require confirmation. HSTS and the alias-specific redirect or index policy remain pending authorized host decisions.

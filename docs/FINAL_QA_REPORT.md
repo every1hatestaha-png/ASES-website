@@ -1,4 +1,51 @@
-# ASES final QA and handoff
+# ASES production recovery and QA
+
+The source blocker described in the historical baseline below was resolved using the recovered archive and public deployment snapshot. The reconciled Git baseline is `30ce155` on `main`. The verified build is from `f6c5da0` on `ases-recovery-preview`.
+
+## Ten-phase implementation review
+
+| Phase | Delivered in the recovery | Remaining |
+| --- | --- | --- |
+| 1 · Engineering | Restored the editable static build, byte-verified the public baseline, committed separately, and implemented the feasible audit fixes. | Private deployment source and old account rules were unavailable. |
+| 2 · UI and UX | Stable native mobile disclosure, keyboard and touch interactions, existing visual design, and appropriately sized imagery. | Physical-device and cross-browser coverage. |
+| 3 · Homepage | Retained core hero, capabilities, products, facilities and quote actions. Added a balanced seven-company text portfolio. | Verified manufacturing workflow and QA process content. |
+| 4 · Services and catalogue | Four indexed-ready service routes with breadcrumbs, existing service fragments, and an approved-only product generator. | Live component records and specifications need management verification. |
+| 5 · RFQ | Local input validation, optional country/material/date, capability and product prefill, international phone guidance, privacy copy, and a direct WhatsApp fallback. | Approved private storage, email delivery, owned submission endpoint, abuse controls and reference IDs. |
+| 6 · SEO | Repaired social assets and 404 metadata. Centralized canonical and schema generation, kept legacy URLs and expanded the sitemap. | Account-level alias decision and webmaster indexing evidence. |
+| 7 · Credibility | Preserved existing verified public claims and labeled stock imagery, with an internal capability draft and case study intake template. | Original photography, documentary support for further claims, and clearance to publish the capability statement. |
+| 8 · Performance, accessibility and security | Responsive WebP, hero request priority, stable menu, corrected accessible name, focus and reduced-motion checks, and cache/version headers. | Field performance, HSTS hostname policy and production analytics authorization. |
+| 9 · Portfolio | Seven supplied company names render from one data file on the homepage and About page. | Independent identity verification and permission to use logos. |
+| 10 · QA | Production build, existing and expanded tests, Cloudflare preview, HTTP parity and hosted browser verification. | Production promotion and production-domain post-release checks. |
+
+## Current release state
+
+Cloudflare preview deployment `eac054a7-8573-4232-8d1b-64365d5e2035` succeeded in the existing Pages project. The production deployment remains `1f18b060-2ca3-4a57-8a38-6f9223fb7ff6` and the project still lists the same custom domain. Preview DNS and project configuration were not changed. Cloudflare automatically emits `X-Robots-Tag: noindex` on preview pages served with 200 responses.
+
+[Verified Cloudflare preview](https://eac054a7.ases-website.pages.dev/)
+
+## Current verification
+
+- Built the static production output and passed Python compilation, JavaScript syntax, 11 HTML pages and 345 local references.
+- Matched all 46 hosted page and asset bodies to the build. Confirmed preview protection, static security headers, the custom HTTP 404, and the immutable policy on versioned images.
+- Ran 70 hosted Chromium checks across ten routes at seven widths. No horizontal overflow, completed broken inline images, axe violations, console errors, or layout-shift entries were observed. Checked keyboard and emulated touch navigation.
+- Measured 73 px before and after releasing the deferred script at 390 px. The desktop header remained at 83 px. Tested disabled JavaScript, reduced motion, skipped navigation, simulated network throttling and recovery with a missing image.
+- Verified existing WhatsApp destination, prefill, validation, repeat preparation, invalidation after edits, no-JavaScript fallback, and the synthetic catalogue fixture. No actual RFQ was sent and no private data was entered.
+
+[Before and after homepage screenshots](evidence/)
+
+## Hosted Lighthouse comparison
+
+Homepage lab runs using Lighthouse 13.7.0 and Chromium 156. Production is the 9 December audit baseline. The preview host intentionally prevents search indexing via its HTTP header. The browser trust override applied only to the managed test session. No field CWV was measured.
+
+| Host | Preset | Performance | Accessibility | Best practices | SEO | LCP | TBT | CLS | Total transfer |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Production baseline | Mobile | 80 | 100 | 92 | 100 | 2.46 s | 0 ms | 0.355 | 674 KiB |
+| Cloudflare preview | Mobile | 100 | 100 | 100 | 69 | 1.48 s | 26 ms | 0.000 | 299 KiB |
+| Production baseline | Desktop | 100 | 100 | 92 | 100 | 0.59 s | 0 ms | 0.000 | 674 KiB |
+| Cloudflare preview | Desktop | 100 | 100 | 100 | 69 | 0.39 s | 0 ms | 0.000 | 299 KiB |
+
+## Historical audit baseline
+
 
 9 December 2026. This report covers the feasible work from the ten-phase brief. The existing live deployment was tested. Source changes, build verification and release readiness remain blocked by missing source.
 
