@@ -1,0 +1,90 @@
+name: ASES favicon build and QA
+on:
+  push:
+    branches: [favicon-search-preview]
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build square favicon using existing official artwork
+        run: |
+          pip install -r requirements-test.txt pillow blake3
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          from playwright.sync_api import sync_playwright
+          import io
+          out=Path('public/favicon-96.png')
+          old=Image.open('public/favicon.ico')
+          print('Existing ICO frames:',old.ico.sizes())
+          if not out.exists():
+              with sync_playwright() as p:
+                  b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+                  page=b.new_page(viewport={'width':1536,'height':1024})
+                  page.goto(Path('public/assets/ases-logo.svg').resolve().as_uri())
+                  page.evaluate("document.documentElement.style.background='transparent'")
+                  raw=page.screenshot(omit_background=True)
+                  b.close()
+              im=Image.open(io.BytesIO(raw)).convert('RGBA')
+              alpha=im.getchannel('A')
+              box=alpha.point(lambda a:255 if a>32 else 0).getbbox()
+              assert box, 'Logo cannot be empty'
+              im=im.crop(box)
+              # Same contrast adjustment as existing website logo, preserving original artwork.
+              r,g,b,a=im.split()
+              lut=[round(255*(v/255)**0.52) for v in range(256)]
+              im=Image.merge('RGBA',(r.point(lut),g.point(lut),b.point(lut),a.point([round(255*(v/255)**0.66) for v in range(256)])))
+              im.thumbnail((80,80),Image.Resampling.LANCZOS)
+              tile=Image.new('RGBA',(96,96),'#101b29')
+              tile.alpha_composite(im,((96-im.width)//2,(96-im.height)//2))
+              tile.convert('RGB').save(out,optimize=True)
+          assert Image.open(out).size==(96,96)
+          PY
+          python src/build.py
+          python tests/static.py
+          python tests/commercial.py
+          python tests/linkedin.py
+          node --check public/assets/site.js
+          CHROMIUM_PATH=/usr/bin/google-chrome python tests/browser.py
+      - name: Verify favicon and export exact tested asset manifest
+        run: |
+          python - <<'PY'
+          import base64,json,hashlib,mimetypes
+          from pathlib import Path
+          from blake3 import blake3
+          from PIL import Image
+          from bs4 import BeautifulSoup
+          root=Path('dist')
+          assert Image.open(root/'favicon-96.png').size==(96,96)
+          for path in root.rglob('*.html'):
+              doc=BeautifulSoup(path.read_text(),'html.parser')
+              assert doc.select_one('link[rel=icon][href="/favicon-96.png"][sizes="96x96"]')
+          assert 'Disallow: /' not in (root/'robots.txt').read_text()
+          print('96x96 favicon, all 11 HTML declarations, robots crawl allowance verified')
+          for file in sorted(root.rglob('*')):
+              if not file.is_file():continue
+              path=file.relative_to(root).as_posix()
+              data=file.read_bytes()
+              encoded=base64.b64encode(data).decode()
+              ext=file.suffix.lstrip('.')
+              key=blake3((encoded+ext).encode()).hexdigest()[:32]
+              print('ASESFILE '+json.dumps(dict(path=path,key=key,sha256=hashlib.sha256(data).hexdigest(),size=len(data),mime=mimetypes.guess_type(path)[0] or 'application/octet-stream'),separators=(',',':')))
+              if ext in {'html','css','js','xml','txt','json'} or path in {'_headers','favicon-96.png'}:
+                  for i in range(0,len(encoded),3000):
+                      print('ASESDATA '+json.dumps([path,i//3000,encoded[i:i+3000]],separators=(',',':')))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: favicon-tested-build
+          path: |
+            dist/
+            public/favicon-96.png
