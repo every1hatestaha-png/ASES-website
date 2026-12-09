@@ -1,0 +1,52 @@
+name: LinkedIn integration QA
+on:
+  push:
+    branches: [linkedin-profile-preview]
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build and test
+        run: |
+          git fsck --full
+          pip install -r requirements-test.txt blake3
+          python src/build.py
+          python tests/static.py
+          python tests/commercial.py
+          python tests/linkedin.py
+          node --check public/assets/site.js
+          CHROMIUM_PATH=/usr/bin/google-chrome python tests/browser.py
+      - name: Export exact tested artifact manifest
+        run: |
+          python - <<'PY'
+          import base64,json,hashlib,mimetypes
+          from pathlib import Path
+          from blake3 import blake3
+          for file in sorted(Path('dist').rglob('*')):
+              if not file.is_file(): continue
+              path=file.relative_to('dist').as_posix()
+              data=file.read_bytes()
+              encoded=base64.b64encode(data).decode()
+              ext=file.suffix.lstrip('.')
+              key=blake3((encoded+ext).encode()).hexdigest()[:32]
+              print('ASESFILE '+json.dumps(dict(path=path,key=key,sha256=hashlib.sha256(data).hexdigest(),size=len(data),mime=mimetypes.guess_type(path)[0] or 'application/octet-stream'),separators=(',',':')))
+              if ext in {'html','css','js','xml','txt','json'} or path=='_headers':
+                  for i in range(0,len(encoded),3000):
+                      print('ASESDATA '+json.dumps([path,i//3000,encoded[i:i+3000]],separators=(',',':')))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linkedin-tested-build
+          path: |
+            dist/
+            *-preview.png

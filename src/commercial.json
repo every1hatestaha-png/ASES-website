@@ -4,5 +4,11 @@
   "workflow": [],
   "quality": [],
   "downloads": [],
-  "profiles": []
+  "profiles": [
+    {
+      "platform": "LinkedIn",
+      "url": "https://www.linkedin.com/company/147090677/",
+      "approved_for_publication": true
+    }
+  ]
 }
