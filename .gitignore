@@ -5,3 +5,5 @@
 __pycache__/
 *.pyc
 /*-preview.png
+/dist-client-review/
+/src/client-logos/pending/

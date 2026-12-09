@@ -2,6 +2,7 @@
 from html import escape
 from urllib.parse import urlsplit
 import re
+from shutil import copyfile
 
 def approved(items):
     return [item for item in items if item.get("approved_for_publication") is True]
@@ -71,17 +72,48 @@ def profile_markup(data, contact=False):
     return "\n".join(links)
 
 
-def client_markup(client, out):
+CLIENT_LOGO_PATH = r"/assets/clients/[A-Za-z0-9_-]+\.(?:svg|webp|png)"
+
+
+def client_markup(client, out, *, logo_sources=None, review=False):
     name = escape(client["name"])
     logo = client.get("logo", {})
-    if logo.get("approved_for_publication") is not True:
-        return f"<li>{name}</li>"
-    if not logo.get("source") or not logo.get("permission") or logo.get("transparent") is not True:
-        raise ValueError("Logo approval, source, permission and transparency required")
-    path = local_asset(logo["src"],out,r"/assets/clients/[A-Za-z0-9_-]+\.(?:svg|webp|png)")
-    w,h = int(logo["width"]),int(logo["height"])
-    if min(w,h)<=0: raise ValueError("Invalid logo dimensions")
-    return f'<li><img class="client-logo" src="{path}" alt="{name}" width="{w}" height="{h}" loading="lazy"></li>'
+    permission = logo.get("permission", {})
+    published = logo.get("approved_for_publication") is True
+    candidate = (
+        review
+        and logo.get("identity_verified") is True
+        and permission.get("status") == "pending"
+    )
+    if not published and not candidate:
+        return f'<li><span class="client-name">{name}</span></li>'
+
+    if published and (permission.get("status") != "approved" or not permission.get("reference")):
+        raise ValueError("Published client logos require documented permission")
+    source = urlsplit(logo.get("source", ""))
+    if (logo.get("identity_verified") is not True or not logo.get("verified_name")
+            or source.scheme != "https" or not source.hostname or logo.get("transparent") is not True):
+        raise ValueError("Client logos require a verified identity, source and transparent image")
+    path = logo["src"]
+    if not re.fullmatch(CLIENT_LOGO_PATH, path):
+        raise ValueError("Invalid client logo path")
+    width, height = int(logo["width"]), int(logo["height"])
+    if min(width, height) <= 0:
+        raise ValueError("Invalid logo dimensions")
+    if logo_sources is not None:
+        destination = out / path.lstrip("/")
+        directory = "approved" if published else "pending"
+        source_file = logo_sources / directory / destination.name
+        if not source_file.is_file():
+            raise ValueError(f"Client logo source file is missing: {source_file.name}")
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        copyfile(source_file, destination)
+    path = local_asset(path, out, CLIENT_LOGO_PATH)
+    identity = escape(logo["verified_name"], quote=True)
+    caption = f'<span class="client-review-label" aria-hidden="true">{identity}</span>' if candidate else ""
+    return (f'<li><img class="client-logo" src="{path}" alt="{identity} logo"'
+            f' width="{width}" height="{height}" loading="lazy" decoding="async">{caption}</li>')
+
 
 FAQ = {
  "cnc-machining": [("What should a machining RFQ include?", "Provide material grade, drawing revision, critical dimensions, tolerances and quantity. Confirm feasibility before ordering."),("Can I request a specific tolerance?", "Include it in your request. Do not assume a tolerance is available until the team confirms it.")],

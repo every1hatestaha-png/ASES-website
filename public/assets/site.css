@@ -592,18 +592,53 @@ textarea {
   background: var(--paper);
 }
 .client-list {
+  --client-gap: clamp(12px, 2.5vw, 32px);
   list-style: none;
   padding: 0;
   margin: 32px 0 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
-  gap: 0 32px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 var(--client-gap);
 }
 .client-list li {
+  flex: 0 0 calc((100% - 3 * var(--client-gap)) / 4);
+  min-width: 0;
+  min-height: 112px;
+  display: grid;
+  place-items: center;
   border-top: 1px solid var(--line);
-  padding: 16px 0;
-  font-size: clamp(1rem, 1.5vw, 1.2rem);
+  padding: 16px 8px;
+  text-align: center;
+}
+.client-name {
+  color: var(--ink);
+  font-size: clamp(0.875rem, 1.5vw, 1.1rem);
   font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.client-logo {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(100%, 168px);
+  max-height: 76px;
+  object-fit: contain;
+}
+.client-review-label {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.client-review-notice {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+@media (max-width: 900px) {
+  .client-list li { flex-basis: calc((100% - 2 * var(--client-gap)) / 3); }
+}
+@media (max-width: 620px) {
+  .client-list li { flex-basis: calc((100% - var(--client-gap)) / 2); }
 }
 
 .breadcrumbs ol {
@@ -658,7 +693,6 @@ textarea {
 
 /* Commercial conversion additions; existing brand and responsive rules retained. */
 .client-list li { display:flex; align-items:center; justify-content:center; text-align:center; min-height:88px; padding:20px 12px; }
-.client-logo { max-width: min(180px,100%); max-height:64px; object-fit:contain; height:auto; width:auto; }
 .spec-list { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:0; margin:24px 0; }
 .spec-list dt,.spec-list dd { margin:0; padding:12px; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
 .spec-list dt { font-weight:700; }
