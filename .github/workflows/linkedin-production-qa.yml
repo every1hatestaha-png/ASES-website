@@ -1,0 +1,72 @@
+name: LinkedIn production verification
+on:
+  push:
+    branches: [linkedin-profile-preview]
+    paths: ['.github/workflows/linkedin-production-qa.yml']
+permissions:
+  contents: read
+jobs:
+  hosted:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify hosted link, schema, contact options and SEO
+        run: |
+          npm install --no-save playwright
+          cat > check.cjs <<'JS'
+          const {chromium}=require('playwright');
+          const assert=require('node:assert/strict');
+          (async()=>{
+            const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+            const page=await browser.newPage();
+            const base='https://arshadsonseng.com';
+            const site='https://arshadsonseng.com';
+            const profile='https://www.linkedin.com/company/147090677/';
+            const paths=['/','/services/','/products/','/facilities/','/about/','/contact/','/services/cnc-machining/','/services/fabrication/','/services/mechanical-works/','/services/engineering-solutions/'];
+            for(const width of [320,390,768,1440]){
+              await page.setViewportSize({width,height:900});
+              for(const path of paths){
+                const r=await page.goto(base+path);
+                assert.equal(r.status(),200);
+                assert(!(r.headers()['x-robots-tag']||'').toLowerCase().includes('noindex'));
+                assert.equal(await page.locator('meta[name="robots"][content*="noindex"]').count(),0);
+                assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),site+path);
+                const org=JSON.parse(await page.locator('script[type="application/ld+json"]').first().textContent())['@graph'].find(x=>x['@type']==='Organization');
+                assert.deepEqual(org.sameAs,[profile]);
+                const footer=page.locator('footer').getByRole('link',{name:'ASES on LinkedIn',exact:true});
+                assert.equal(await footer.getAttribute('href'),profile);
+                assert.equal(await footer.locator('svg').getAttribute('aria-hidden'),'true');
+                assert(await footer.isVisible());
+                assert(await page.locator('a[href="mailto:info@arshadsonseng.com"]').count());
+                assert(await page.locator('a[href="mailto:contact@arshadsonseng.com"]').count());
+                assert(await page.locator('a[href="https://wa.me/923151446111"]').count());
+                assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+                if(path==='/contact/'){
+                  const link=page.locator('main').getByRole('link',{name:'ASES on LinkedIn',exact:true});
+                  assert(await link.isVisible());
+                  assert.equal(await link.getAttribute('href'),profile);
+                  assert.equal(await page.locator('#rfq').getAttribute('action'),null);
+                  await link.focus();
+                  assert(await link.evaluate(e=>e===document.activeElement));
+                }
+              }
+              console.log('PASS 10 routes at',width,'px');
+            }
+            await page.goto(base+'/contact/');
+            await page.screenshot({path:'linkedin-contact.png',fullPage:true});
+            await page.goto(base+'/');
+            await page.locator('footer').screenshot({path:'linkedin-footer.png'});
+            const a=await page.goto(base+'/sitemap.xml');assert.equal(a.status(),200);const xml=await a.text();
+            const b=await page.goto('https://6eb48e81.ases-website.pages.dev/sitemap.xml');assert.equal(b.status(),200);assert.equal(await b.text(),xml);
+            console.log('PASS sitemap unchanged; 40 hosted route/viewport checks; accessible profile, schema and contacts');
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+          node check.cjs
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: linkedin-production-screenshots
+          path: linkedin-*.png
