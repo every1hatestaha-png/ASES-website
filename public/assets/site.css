@@ -131,9 +131,15 @@ img {
   flex-shrink: 0;
   line-height: 1.05;
 }
-.brand img {
+.brand img,
+.footer-logo {
+  background-color: #d5e1eb;
+  border-radius: 4px;
   object-fit: contain;
-  background: transparent;
+}
+.brand img {
+  padding: 3px;
+  flex-shrink: 0;
 }
 .brand strong {
   font-size: 22px;
@@ -386,8 +392,14 @@ img {
   font-size: 14px;
 }
 .footer-logo {
-  background: transparent;
   margin-bottom: 12px;
+  padding: 6px;
+}
+.public-email {
+  overflow-wrap: anywhere;
+}
+.contact-actions {
+  margin: 0 0 20px;
 }
 .footline {
   border-top: 1px solid #34465a;

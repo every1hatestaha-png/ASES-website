@@ -15,6 +15,8 @@ SITE = "https://arshadsonseng.com"
 TELEPHONE = "+923151446111"
 PHONE_LABEL = "+92 315 1446111"
 WHATSAPP = "https://wa.me/" + TELEPHONE.removeprefix("+")
+BUSINESS_EMAIL = "info@arshadsonseng.com"
+INQUIRY_EMAIL = "contact@arshadsonseng.com"
 NAV = {
     "/": ("home", "Home"),
     "/services/": ("services", "Services"),
@@ -118,6 +120,7 @@ def write_page(route, metadata, organization, content, structured=()):
         whatsapp=WHATSAPP,
         telephone=TELEPHONE,
         phone_label=PHONE_LABEL,
+        business_email=BUSINESS_EMAIL,
     )
     name = "404.html" if route == "/404" else route.lstrip("/") + "index.html"
     destination = OUT / name
@@ -177,6 +180,12 @@ def build():
     metadata = json.loads(read("metadata.json"))
     organization = json.loads(read("organization.json"))
     organization["telephone"] = TELEPHONE
+    organization["email"] = BUSINESS_EMAIL
+    organization["contactPoint"] = {
+        "@type": "ContactPoint",
+        "contactType": "customer service",
+        "email": INQUIRY_EMAIL,
+    }
     services = json.loads(read("services.json"))
     products = [item for item in json.loads(read("products.json")) if item.get("approved_for_publication") is True]
     slugs = [item["slug"] for item in products]
@@ -193,6 +202,8 @@ def build():
             whatsapp=WHATSAPP,
             telephone=TELEPHONE,
             phone_label=PHONE_LABEL,
+            business_email=BUSINESS_EMAIL,
+            inquiry_email=INQUIRY_EMAIL,
         )
         structured = ()
         if route not in {"/", "/404"}:
