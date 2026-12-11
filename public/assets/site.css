@@ -706,3 +706,6 @@ textarea {
 .rfq-preview { white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; font-size:.9rem; max-height:18rem; overflow:auto; padding:12px; border:1px solid var(--line); }
 #rfq-result .actions { flex-wrap:wrap; }
 @media(max-width:480px){ .spec-list { grid-template-columns:1fr; } .spec-list dt { border:0; padding-bottom:0; } }
+
+/* Facility machine images preserve the entire machine within the frame. */
+.media.ases-stock .ases-stock-photo[src^="/assets/facility/cnc-lathe-"] { object-fit: contain; background: #e4e5e5; }

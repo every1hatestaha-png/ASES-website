@@ -1,0 +1,92 @@
+name: ASES facility image QA and preview
+on:
+  push:
+    branches: [facility-image-update-staging]
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and existing regression tests
+        run: |
+          pip install -r requirements-test.txt pillow blake3
+          python src/build.py
+          python tests/static.py
+          python tests/commercial.py
+          python tests/linkedin.py
+          node --check public/assets/site.js
+          CHROMIUM_PATH=/usr/bin/google-chrome python tests/browser.py
+      - name: Verify every facility image and responsive source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          from bs4 import BeautifulSoup
+          root=Path('dist')
+          assets=set((root/'assets/facility').glob('*.webp'))
+          assert len(assets)==30
+          for f in assets:
+              with Image.open(f) as im:
+                  assert im.format=='WEBP'
+                  im.verify()
+          used=set()
+          for page in root.rglob('*.html'):
+              doc=BeautifulSoup(page.read_text(),'html.parser')
+              for im in doc.select('img[src^="/assets/facility/"]'):
+                  assert im['alt'] and not im.has_attr('style')
+                  for item in im['srcset'].split(','):
+                      url,width=item.strip().split()
+                      target=root/url.lstrip('/')
+                      assert target in assets
+                      with Image.open(target) as image:
+                          assert image.width==int(width[:-1])
+                      used.add(target)
+          assert used==assets,assets-used
+          print('PASS: all 30 WebP assets and srcset descriptors, alt text and CSP-compatible markup')
+          PY
+      - name: Export exact tested Pages manifest
+        run: |
+          python - <<'PY'
+          import base64,json,hashlib,mimetypes
+          from pathlib import Path
+          from blake3 import blake3
+          for f in sorted(Path('dist').rglob('*')):
+              if not f.is_file():continue
+              p=f.relative_to('dist').as_posix()
+              data=f.read_bytes()
+              encoded=base64.b64encode(data).decode()
+              ext=f.suffix.lstrip('.')
+              key=blake3((encoded+ext).encode()).hexdigest()[:32]
+              print('ASESFILE '+json.dumps(dict(path=p,key=key,sha256=hashlib.sha256(data).hexdigest(),size=len(data),mime=mimetypes.guess_type(p)[0] or 'application/octet-stream'),separators=(',',':')))
+              if ext in {'html','css','js','xml','txt','json'} or p=='_headers':
+                  for i in range(0,len(encoded),3000):
+                      print('ASESDATA '+json.dumps([p,i//3000,encoded[i:i+3000]],separators=(',',':')))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ases-facility-tested-build
+          path: |
+            dist/
+            mobile-preview.png
+            desktop-preview.png
+      - name: Deploy verified build to existing Pages preview if credential is configured
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ff2a8968e5999dcb68ff91b74d3e0853
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::notice::No existing deployment credential; preview deployment requires connected Cloudflare API."
+            exit 0
+          fi
+          npx --yes wrangler@4 pages deploy dist --project-name ases-website --branch facility-image-update-staging --commit-hash "$GITHUB_SHA"

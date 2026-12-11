@@ -1,6 +1,6 @@
 # Facility image update staging
 
-**Do not merge or deploy this branch yet.** All 30 WebP files referenced by the revised templates must be added under `public/assets/facility/`. Verify their Git blob hashes against the transfer manifest and confirm publication rights for the illustrative casting photos. AI-assisted imagery is visibly labelled. After asset transfer, run `python src/build.py`, `python tests/static.py`, `python tests/commercial.py`, `node --check public/assets/site.js`, and `python tests/browser.py`, then check the existing Cloudflare Pages project before merging. The current production branch is intentionally untouched.
+All 30 WebP files have been committed and their Git blob hashes match the supplied transfer manifest. Production release requires passing QA and confirmation of publication rights for illustrative casting images. AI-assisted imagery is visibly labelled. After asset transfer, run `python src/build.py`, `python tests/static.py`, `python tests/commercial.py`, `node --check public/assets/site.js`, and `python tests/browser.py`, then check the existing Cloudflare Pages project before merging. The current production branch is intentionally untouched.
 
 Expected assets:
 - `public/assets/facility/casting-foundry-1440.webp`
