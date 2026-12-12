@@ -576,16 +576,23 @@ textarea {
   height: 100%;
   object-fit: cover;
 }
+.media.ases-stock:has(.ases-stock-caption) {
+  overflow: visible;
+  margin-bottom: 32px;
+}
 .media.ases-stock .ases-stock-caption {
   position: absolute;
-  bottom: 12px;
-  right: 12px;
-  background: rgba(16, 27, 41, 0.86);
-  color: white;
-  padding: 4px 8px;
-  font-size: 10px;
-  letter-spacing: 0.03em;
-  z-index: 1;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+  text-align: left;
+}
+.dark .media.ases-stock .ases-stock-caption {
+  color: var(--silver);
 }
 .clients {
   border-block: 1px solid var(--line);
